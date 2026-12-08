@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -6,12 +7,15 @@ from zipfile import ZIP_DEFLATED, ZipFile
 root = Path(__file__).resolve().parents[1]
 manifest = json.loads((root / "module.json").read_text(encoding="utf-8"))
 version = manifest["version"]
-release = root / "dist" / f"v{version}"
+parser = argparse.ArgumentParser()
+parser.add_argument("--output", type=Path, help="Directory for the versioned release folder")
+args = parser.parse_args()
+release = args.output / version if args.output else root / "dist" / f"v{version}"
 release.mkdir(parents=True, exist_ok=True)
 repo = "https://github.com/MotoMoto1234/the-hurt-locker"
-assert manifest["manifest"] == f"{repo}/releases/latest/download/module.json"
+assert manifest["manifest"] == f"{repo}/releases/download/v{version}/module.json"
 assert manifest["download"] == f"{repo}/releases/download/v{version}/the-hurt-locker-v{version}.zip"
-files = ["module.json", "README.md", "CHANGELOG.md", "scripts/main.mjs", "scripts/feed.mjs", "styles/hurt-locker.css"]
+files = ["module.json", "README.md", "CHANGELOG.md", "RELEASE-NOTES.md", "scripts/main.mjs", "scripts/feed.mjs", "scripts/recharge.mjs", "styles/hurt-locker.css"]
 archive = release / f"the-hurt-locker-v{version}.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as zipped:
     for name in files:
@@ -24,7 +28,7 @@ with ZipFile(archive) as zipped:
         assert zipped.read(f"the-hurt-locker/{name}") == (root / name).read_bytes()
 (release / "module.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-source_files = files + [".gitignore", "tools/build_release.py", "RELEASE-NOTES.md", "RELEASE-SETUP.md"]
+source_files = files + [".gitignore", "tools/build_release.py", "RELEASE-SETUP.md"]
 source_archive = release / f"the-hurt-locker-source-v{version}.zip"
 with ZipFile(source_archive, "w", ZIP_DEFLATED) as zipped:
     for name in source_files:

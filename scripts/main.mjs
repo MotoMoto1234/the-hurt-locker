@@ -1,8 +1,10 @@
-import { cardLimit, DamageFeed } from "./feed.mjs";
+import { cardLimit, DamageFeed, rechargeCardData } from "./feed.mjs";
+import { refillCombatants, registerTurnRecharge } from "./recharge.mjs";
 
 let ID = "the-hurt-locker";
 let locker;
-let toggling = false;
+let windowChanges = Promise.resolve();
+let startedCombats = new Set();
 let buttons = new Set();
 let preferenceWrites = Promise.resolve();
 
@@ -20,21 +22,43 @@ function updateButtons() {
   }
 }
 
-function addButton(app, element) {
-  if (!game.user.isGM) return;
-  let root = element instanceof HTMLElement ? element : element?.[0];
-  let controls = root?.querySelector("#chat-controls .control-buttons")
-    ?? document.querySelector("#chat-controls .control-buttons");
+function addButton(chatControls) {
+  let controls = chatControls?.querySelector(".control-buttons") ?? chatControls;
   if (!controls || controls.querySelector(".hurt-locker-toggle")) return;
   let button = document.createElement("button");
   button.type = "button";
   button.className = "ui-control icon fa-solid fa-vault hurt-locker-toggle";
   button.setAttribute("aria-label", "Toggle The Hurt Locker");
-  button.setAttribute("title", "The Hurt Locker — GM damage cards");
+  button.setAttribute("title", "The Hurt Locker");
   button.addEventListener("click", () => void toggle());
   controls.append(button);
   buttons.add(button);
   updateButtons();
+}
+
+function markRechargeCard({ subject }, dialog, message) {
+  if (!subject?.actor || message.create === false) return;
+  let item = subject.item ?? subject;
+  foundry.utils.setProperty(message, `data.flags.${ID}.rechargeItem`, item.name);
+}
+
+function renderRechargeCard(message, { itemName, success, total }) {
+  let node = document.createElement("li");
+  node.className = "hl-recharge";
+  node.dataset.messageId = message.id;
+  node.dataset.success = String(success);
+
+  let name = document.createElement("strong");
+  name.className = "hl-recharge-name";
+  name.textContent = itemName;
+  let outcome = document.createElement("span");
+  outcome.className = "hl-recharge-outcome";
+  outcome.textContent = success ? "Recharged" : "Did not recharge";
+  let result = document.createElement("span");
+  result.className = "hl-recharge-roll";
+  result.textContent = `Roll ${total}`;
+  node.append(name, outcome, result);
+  return node;
 }
 
 class HurtLocker extends foundry.applications.api.ApplicationV2 {
@@ -51,6 +75,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
       source: () => game.messages.contents,
       isGM: () => game.user.isGM,
       limit: () => game.settings.get(ID, "cardLimit"),
+      includeRecharge: () => game.settings.get(ID, "includeRecharge"),
       render: message => this.renderCard(message),
       commit: nodes => this.commitCards(nodes),
       error: (error, message) => {
@@ -65,29 +90,26 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
     this.savePosition = foundry.utils.debounce(position => void save("position", position), 300);
   }
 
-  _canRender() { return game.user.isGM; }
-
   async _renderHTML() {
     let shell = document.createElement("div");
     shell.className = "hl-shell";
     shell.innerHTML = `
       <header class="hl-banner">
         <div class="hl-insignia" aria-hidden="true"><i class="fa-solid fa-vault"></i></div>
-        <div><div class="hl-eyebrow">GAME MASTER / DAMAGE CONTROL</div><h2>The Hurt Locker</h2></div>
-        <span class="hl-badge">GM ONLY</span>
+        <div><div class="hl-eyebrow">${game.user.isGM ? "GAME MASTER" : "PLAYER"} / DAMAGE CONTROL</div><h2>The Hurt Locker</h2></div>
       </header>
       <div class="hl-toolbar">
-        <span><span class="hl-status-dot" aria-hidden="true"></span> Latest damage cards</span>
-        <label>Keep <select class="hl-limit" aria-label="Number of damage cards to keep">
+        <span><span class="hl-status-dot" aria-hidden="true"></span> Latest cards</span>
+        <label>Keep <select class="hl-limit" aria-label="Number of cards to keep">
           ${Array.from({ length: 8 }, (_, index) => `<option value="${index + 3}">${index + 3}</option>`).join("")}
         </select></label>
       </div>
       <div class="hl-scroll hl-at-top">
         <div class="hl-empty"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
-          <h3>All quiet. For now.</h3><p>New Midi-QOL GM damage cards will appear here.</p>
-          <p class="hl-hint">Midi-QOL must be configured to create GM damage cards.</p>
+          <h3>All quiet. For now.</h3><p>${game.user.isGM ? "Midi-QOL damage cards will appear here." : "Damage cards shared with players will appear here."}</p>
+          <p>${game.user.isGM ? "Enable recharge cards in module settings to see rolls posted to chat." : "Recharge rolls for actors you own appear here when enabled."}</p>
         </div>
-        <ol class="hl-cards themed theme-light" aria-label="Recent GM damage cards, newest first"></ol>
+        <ol class="hl-cards themed theme-light" aria-label="Recent cards, newest first"></ol>
       </div>
       <footer class="hl-footer"><span class="hl-count">0 cards</span><span>NEWEST FIRST <span aria-hidden="true">↑</span></span></footer>`;
     let select = shell.querySelector(".hl-limit");
@@ -123,8 +145,15 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
   }
 
   async renderCard(message) {
-    let node = await foundry.applications.sidebar.tabs.ChatLog.renderMessage(message);
+    let recharge = rechargeCardData(message, game.user.isGM);
+    if (recharge) return renderRechargeCard(message, recharge);
+    let node = await foundry.applications.sidebar.tabs.ChatLog.renderMessage(message, { canDelete: false, canClose: false });
     node.classList.add("hl-card");
+    let header = node.querySelector(":scope > .message-header");
+    let timestamp = header?.querySelector(".message-timestamp");
+    if (timestamp) header.before(timestamp);
+    header?.remove();
+    node.querySelector(".midi-qol-damage-card")?.classList.remove("collapsed");
     node.querySelectorAll(".message-delete, .message-dismiss").forEach(control => control.remove());
     return node;
   }
@@ -156,22 +185,44 @@ function restoredPosition() {
   return position;
 }
 
-async function toggle() {
-  if (!game.user.isGM || toggling) return;
-  toggling = true;
-  try {
+function changeWindow(open) {
+  windowChanges = windowChanges.then(async () => {
+    let show = open ?? !locker?.rendered;
+    if (!show) {
+      if (locker?.rendered) await locker.close();
+      return;
+    }
     locker ??= new HurtLocker({ position: restoredPosition() });
-    if (locker.rendered) await locker.close();
-    else await locker.render({ force: true, position: restoredPosition() });
-  } catch (error) {
-    console.error("The Hurt Locker | Could not toggle window", error);
-    ui.notifications.error("The Hurt Locker could not open. See the console for details.");
-  } finally { toggling = false; }
+    if (!locker.rendered) await locker.render({ force: true, position: restoredPosition() });
+    else if (locker.minimized) await locker.maximize();
+  }).catch(error => {
+    console.error("The Hurt Locker | Could not change window visibility", error);
+    ui.notifications.error("The Hurt Locker could not update its window. See the console for details.");
+  });
+  return windowChanges;
+}
+
+function toggle() { return changeWindow(); }
+
+function combatChanged(combat, deleted = false) {
+  let wasStarted = startedCombats.has(combat.id);
+  let isStarted = !deleted && combat.started;
+  if (isStarted) startedCombats.add(combat.id);
+  else startedCombats.delete(combat.id);
+  if (isStarted && !wasStarted) refillCombatants(combat.combatants);
+  if (!game.settings.get(ID, "autoCombat") || wasStarted === isStarted) return;
+  if (isStarted) return changeWindow(true);
+  if (!startedCombats.size) return changeWindow(false);
 }
 
 Hooks.once("init", () => {
+  game.settings.register(ID, "autoCombat", {
+    name: "Automatically open and close with combat",
+    hint: "Open your window when combat starts and close it when the last running encounter ends or resets.",
+    scope: "client", config: true, type: Boolean, default: true
+  });
   game.settings.register(ID, "cardLimit", {
-    name: "Damage cards to keep", hint: "Maximum cards rendered in The Hurt Locker (3–10). Newest cards appear first.",
+    name: "Cards to keep", hint: "Maximum damage and recharge cards in The Hurt Locker combined (3–10). Newest cards appear first.",
     scope: "client", config: true, type: Number, default: 5, range: { min: 3, max: 10, step: 1 },
     onChange: value => {
       let select = locker?.element?.querySelector(".hl-limit");
@@ -182,24 +233,43 @@ Hooks.once("init", () => {
   game.settings.register(ID, "position", { scope: "client", config: false, type: Object, default: {} });
   game.settings.register(ID, "open", { scope: "client", config: false, type: Boolean, default: false });
   game.keybindings.register(ID, "toggle", {
-    name: "Toggle The Hurt Locker", hint: "Show or close your GM damage-card window.",
-    editable: [{ key: "KeyH", modifiers: ["Alt"] }], restricted: true,
+    name: "Toggle The Hurt Locker", hint: "Show or close your card window.",
+    editable: [{ key: "KeyH", modifiers: ["Alt"] }],
     onDown: () => { void toggle(); return true; }
   });
+  Hooks.on("dnd5e.preRollRecharge", markRechargeCard);
+});
+
+Hooks.once("setup", () => {
+  game.settings.register(ID, "includeRecharge", {
+    name: "Include recharge cards",
+    hint: game.user.isGM ? "Show item and activity recharge rolls posted to chat." : "Show visible recharge rolls for actors you own.",
+    scope: "client", config: true, type: Boolean, default: !game.user.isGM,
+    onChange: () => locker?.feed.reload()
+  });
+  registerTurnRecharge();
 });
 
 Hooks.once("ready", () => {
-  if (!game.user.isGM) return;
   if (!game.modules.get("midi-qol")?.active) {
     ui.notifications.warn("The Hurt Locker requires Midi-QOL to be enabled.");
     return;
   }
   game.modules.get(ID).api = Object.freeze({ toggle });
-  Hooks.on("renderChatLog", addButton);
-  Hooks.on("renderChatInput", addButton);
+  startedCombats = new Set(game.combats.contents.filter(combat => combat.started).map(combat => combat.id));
+  Hooks.on("createCombat", combat => {
+    if (!combat.started) refillCombatants(combat.combatants);
+    combatChanged(combat);
+  });
+  Hooks.on("createCombatant", combatant => {
+    if (!combatant.parent.started) refillCombatants([combatant]);
+  });
+  Hooks.on("updateCombat", combat => combatChanged(combat));
+  Hooks.on("deleteCombat", combat => combatChanged(combat, true));
+  Hooks.on("renderChatInput", (_app, elements) => addButton(elements["#chat-controls"]));
   Hooks.on("createChatMessage", message => locker?.feed.changed(message));
   Hooks.on("updateChatMessage", message => locker?.feed.changed(message));
   Hooks.on("deleteChatMessage", message => locker?.feed.changed(message, true));
-  addButton(ui.chat, ui.chat?.element);
-  if (game.settings.get(ID, "open")) void toggle();
+  addButton(document.getElementById("chat-controls"));
+  if (game.settings.get(ID, "open")) void changeWindow(true);
 });

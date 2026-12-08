@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.1.0 — Player locker and combat recharge
+
+- Players can open The Hurt Locker from chat or with Alt+H. The window opens when combat starts and closes when the last running encounter ends or resets. Each client retains its own window preferences.
+- Players see the native damage cards Midi-QOL shares with them and chat-visible recharge rolls for actors they own. The player recharge feed defaults on. GMs retain their existing recharge display preference.
+- Spent d6 Recharge uses refill when an actor joins encounter setup and again at combat start if spent. This covers item and activity charges on combatants, including player-owned NPCs and unlinked token actors.
+- Characters gain automatic turn-start recharge using dnd5e’s NPC auto-recharge setting. The active GM rolls through the native item or activity. NPCs continue through dnd5e’s own recovery path.
+
+## 2.0.0 — Foundry V14 prerelease
+
+- Updated the manifest and stylesheet declaration for Foundry 14.371, dnd5e 6.1.2, and Midi-QOL 14.7.2.
+- Fixed missing damage cards. The GM window accepts both GM whispers and Midi-QOL’s shared damage messages and renders the native GM controls once per message.
+- Fixed missing NPC recharge results. The locker reads dnd5e’s item and activity recharge messages, including the saved item name on messages posted before the module was enabled.
+- Updated the vault button to follow Foundry’s chat input between the sidebar and chat popout. Locker cards request the native renderer with chat-management controls disabled.
+- Packaged the V14 prerelease with a version-specific install manifest.
+
+## 1.1.0
+
+- Added an optional per-client setting to show compact NPC recharge results with the item name, outcome, and roll total.
+- Reduced damage card height by replacing the header with a small timestamp and keeping the target rows expanded.
+
+## 1.0.1
+
+- Added a default-on, per-client setting to open the GM window when combat starts and close it when the last running encounter ends or resets.
+- Observe confirmed combat changes on every GM client, including changes initiated by another GM.
+- Preserve manual control during combat; ordinary turn and round changes do not reopen the window.
+- Serialize window changes so combat ending during an in-progress opening still closes the window.
+
 ## 1.0 - First public release (1.0.0)
 
 - GM-only damage-card window with chat toggle and rebindable Alt+H shortcut.

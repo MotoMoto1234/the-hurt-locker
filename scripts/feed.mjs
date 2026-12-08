@@ -3,22 +3,49 @@ export function cardLimit(value) {
 }
 
 export function isDamageCard(message, isGM) {
-  return Boolean(isGM && message?.visible && message.type === "midi-qol.damage"
-    && message.system?.player === false && !message.flags?.["midi-qol"]?.playerDamageCard
-    && Array.isArray(message.flags?.["midi-qol"]?.undoDamage));
+  if (!message?.isContentVisible || message.type !== "midi-qol.damage") return false;
+  if (!isGM) return message.system?.playerView === true;
+  return !message.flags?.["midi-qol"]?.playerDamageCard && Array.isArray(message.flags?.["midi-qol"]?.undoDamage);
 }
 
-export function latestCards(messages, limit, isGM) {
+export function rechargeCardData(message, isGM) {
+  if (!message?.isContentVisible || !["recharge", "base"].includes(message.type)) return null;
+  let roll = message.rolls?.[0];
+  if (!Number.isFinite(roll?.total) || typeof roll.isSuccess !== "boolean") return null;
+  let actor = message.constructor.getSpeakerActor(message.speaker);
+  if (!isGM && !actor?.isOwner) return null;
+
+  let itemName = message.flags?.["the-hurt-locker"]?.rechargeItem;
+  if (!itemName && message.type === "recharge") {
+    itemName = message.system.item?.name;
+  }
+  if (!itemName && message.type === "base") {
+    // Older messages have the native recharge roll's target and item/use path, but no stored name.
+    let delta = roll.options?.delta;
+    if (roll.formula !== "1d6" || !Number.isFinite(roll.options?.target) || !delta?.item
+      || !/^system\.(?:activities\.[^.]+\.)?uses\.spent$/.test(delta.keyPath)) return null;
+    itemName = actor?.items.get(delta.item)?.name;
+  }
+  if (typeof itemName !== "string" || !itemName) return null;
+
+  return { itemName, success: roll.isSuccess, total: roll.total };
+}
+
+function isLockerCard(message, isGM, includeRecharge) {
+  return isDamageCard(message, isGM) || Boolean(includeRecharge && rechargeCardData(message, isGM));
+}
+
+export function latestCards(messages, limit, isGM, includeRecharge = false) {
   let result = [];
   for (let index = messages.length - 1; index >= 0 && result.length < cardLimit(limit); index--) {
-    if (isDamageCard(messages[index], isGM)) result.push(messages[index]);
+    if (isLockerCard(messages[index], isGM, includeRecharge)) result.push(messages[index]);
   }
   return result;
 }
 
 export class DamageFeed {
-  constructor({ source, isGM, limit, render, commit, error, delay = 75 }) {
-    Object.assign(this, { source, isGM, limit, render, commit, error, delay });
+  constructor({ source, isGM, limit, includeRecharge = () => false, render, commit, error, delay = 75 }) {
+    Object.assign(this, { source, isGM, limit, includeRecharge, render, commit, error, delay });
     this.active = false;
     this.generation = 0;
     this.revision = 0;
@@ -47,7 +74,7 @@ export class DamageFeed {
 
   reload() {
     if (!this.active) return;
-    this.cards = latestCards(this.source(), this.limit(), this.isGM());
+    this.cards = latestCards(this.source(), this.limit(), this.isGM(), this.includeRecharge());
     for (let message of this.cards) if (!this.nodes.has(message.id)) this.dirty.add(message.id);
     this.schedule();
   }
@@ -55,7 +82,7 @@ export class DamageFeed {
   changed(message, deleted = false) {
     if (!this.active) return;
     let existing = this.cards.some(card => card.id === message.id);
-    if (deleted || !isDamageCard(message, this.isGM())) {
+    if (deleted || !isLockerCard(message, this.isGM(), this.includeRecharge())) {
       if (existing) this.reload();
       return;
     }
