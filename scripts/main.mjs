@@ -8,6 +8,7 @@ let startedCombats = new Set();
 let buttons = new Set();
 let preferenceWrites = Promise.resolve();
 let jumpRequest = 0;
+let pendingJump = Promise.resolve();
 let cardPing;
 
 function save(key, value) {
@@ -49,21 +50,34 @@ async function findChatCard(log, chat, message, request) {
   let card = log.querySelector(selector);
   if (card) return card;
 
-  // Foundry prepends history in batches. Only load as far back as this message.
-  let history = game.messages.contents;
-  let first = game.messages.get(log.firstElementChild?.dataset.messageId);
-  let remaining = (first ? history.indexOf(first) : history.length) - history.indexOf(message);
-  while (remaining > 0 && request === jumpRequest && log.isConnected) {
-    let size = Math.min(remaining, CONFIG.ChatMessage.batchSize);
-    await chat.renderBatch(size);
+  let positions = new Map(game.messages.contents.map((entry, index) => [entry.id, index]));
+  let target = positions.get(message.id);
+  if (target === undefined) return;
+  let oldest = positions.get(log.firstElementChild?.dataset.messageId) ?? positions.size;
+  let newest = positions.get(log.lastElementChild?.dataset.messageId);
+  let forward = newest !== undefined && target > newest;
+  if (!forward && target >= oldest) return;
+  if (forward && typeof chat.renderBatchForward !== "function") return;
+
+  let distance = forward ? target - newest : oldest - target;
+  while (distance > 0 && request === jumpRequest && log.isConnected) {
+    let size = Math.min(distance, CONFIG.ChatMessage.batchSize);
+    if (forward) await chat.renderBatchForward(size);
+    else await chat.renderBatch(size);
     card = log.querySelector(selector);
     if (card) return card;
-    remaining -= size;
+    let edge = forward ? log.lastElementChild : log.firstElementChild;
+    let index = positions.get(edge?.dataset.messageId);
+    let nextDistance = forward ? target - index : index - target;
+    if (nextDistance < distance) distance = nextDistance;
+    // Native backward batches can advance past a full page of private messages without adding a node.
+    else if (!forward && typeof chat.renderBatchForward !== "function") distance -= size;
+    else break;
   }
 }
 
-async function jumpToChat(id) {
-  let request = ++jumpRequest;
+async function jumpToChat(id, request) {
+  if (request !== jumpRequest) return;
   let message = game.messages.get(id);
   if (!message?.isContentVisible) return ui.notifications.info("This chat card is no longer available.");
   let origin = message.type === "midi-qol.damage" ? message.getOriginatingMessage() : null;
@@ -98,7 +112,8 @@ function chatButton(message) {
   button.setAttribute("aria-label", button.title);
   button.addEventListener("click", event => {
     event.stopPropagation();
-    jumpToChat(message.id).catch(error => {
+    let request = ++jumpRequest;
+    pendingJump = pendingJump.then(() => jumpToChat(message.id, request)).catch(error => {
       console.error("The Hurt Locker | Could not locate chat card", error);
       ui.notifications.warn("The Hurt Locker could not locate this chat card.");
     });

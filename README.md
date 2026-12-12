@@ -1,6 +1,6 @@
 # The Hurt Locker
 
-[![The Hurt Locker 2.2.0](https://img.shields.io/badge/The%20Hurt%20Locker-2.2.0-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.2.0)
+[![The Hurt Locker 2.2.1](https://img.shields.io/badge/The%20Hurt%20Locker-2.2.1-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.2.1)
 [![Foundry VTT 14.371](https://img.shields.io/badge/Foundry%20VTT-14.371-287D3C?style=for-the-badge&logo=foundryvirtualtabletop&logoColor=white)](#compatibility-and-behavior)
 [![D&D 5e 6.1.2](https://img.shields.io/badge/D%26D%205e-6.1.2-A12635?style=for-the-badge&logo=dungeonsanddragons&logoColor=white)](#compatibility-and-behavior)
 [![Midi-QOL 14.7.2](https://img.shields.io/badge/Midi--QOL-14.7.2-684785?style=for-the-badge)](#compatibility-and-behavior)
@@ -11,14 +11,14 @@
 > **My release-testing pledge**  
 > I test every build in my live Foundry games before releasing it. Hotfixes are the only exception. This pledge applies to all of my Foundry modules.
 
-A floating damage and recharge window for GMs and players. V14 prerelease **2.2.0**. The module ID is **the-hurt-locker**.
+A floating damage and recharge window for GMs and players. V14 prerelease **2.2.1**. The module ID is **the-hurt-locker**.
 
 ## Install and use
 
 After the prerelease is published, use this version-specific manifest in Foundry Setup.
 
 ```
-https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.2.0/module.json
+https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.2.1/module.json
 ```
 
 Or install manually:
@@ -51,7 +51,7 @@ The API `game.modules.get("the-hurt-locker").api.toggle()` toggles the current u
 - One backwards pass over message data on opening, refilling after a retained card disappears, or changing the limit. Ordinary chat traffic does not rescan history.
 - Creation and updates filter message metadata first. Relevant bursts coalesce over 75 ms. Only new or changed cards render; unaffected nodes remain in place.
 - Rendering is serialized and stale asynchronous results are discarded on changes or closing. Detached replacement elements are assembled before the DOM update.
-- Feed updates use no polling or MutationObserver. Only a user-requested jump searches the active chat log and loads older history when needed. Each card batch reads the scroll position once before DOM changes and resets it only if already at the top; it does not measure individual card heights. The fixed-size window has a separately scrolling area with layout containment.
+- Feed updates use no polling or MutationObserver. Only a user-requested jump searches the active chat log and loads chat history in the direction of the target when needed. Each card batch reads the scroll position once before DOM changes and resets it only if already at the top; it does not measure individual card heights. The fixed-size window has a separately scrolling area with layout containment.
 - New recharge messages store the item name as chat metadata when dnd5e creates the message. The feed reads existing chat documents. An explicit jump to an older card uses Foundry’s native chat history loader. Damage actions are Midi-QOL's native controls.
 
 Rendering a damage card still invokes Foundry/system/module render hooks. A busy module stack or a card with many targets can therefore have a cost even with a small cap. These bounds control this module's workload; they do not eliminate all browser reflow or third-party hook work.
@@ -70,7 +70,7 @@ The window omits the original message delete/dismiss controls. Use the regular c
 
 ## Validation and packaging
 
-See `RELEASE-NOTES.md` for the 2.2.0 changes and test results. To reproduce the packages from the module directory, run:
+See `RELEASE-NOTES.md` for the 2.2.1 changes and test results. To reproduce the packages from the module directory, run:
 
 ```
 python tools/build_release.py --output ../Releases/the-hurt-locker
