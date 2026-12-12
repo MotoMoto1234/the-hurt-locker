@@ -1,0 +1,9 @@
+dist/
+__pycache__/
+*.pyc
+/download
+/build_release.py
+/tools/build_release.py
+/SHA256SUMS.txt
+/*.zip
+/RELEASE-SETUP.md
