@@ -1,6 +1,6 @@
 # The Hurt Locker
 
-[![The Hurt Locker 1.2.0](https://img.shields.io/badge/The%20Hurt%20Locker-1.2.0-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.2.0)
+[![The Hurt Locker 1.2.3](https://img.shields.io/badge/The%20Hurt%20Locker-1.2.3-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.2.3)
 [![Foundry VTT 13.351](https://img.shields.io/badge/Foundry%20VTT-13.351-287D3C?style=for-the-badge&logo=foundryvirtualtabletop&logoColor=white)](#compatibility-and-behavior)
 [![D&D 5e 5.2.5](https://img.shields.io/badge/D%26D%205e-5.2.5-A12635?style=for-the-badge&logo=dungeonsanddragons&logoColor=white)](#compatibility-and-behavior)
 [![Midi-QOL 13.0.74](https://img.shields.io/badge/Midi--QOL-13.0.74-684785?style=for-the-badge)](#compatibility-and-behavior)
@@ -11,7 +11,7 @@
 > **My release-testing pledge**  
 > I test every build in my live Foundry games before releasing it. Hotfixes are the only exception. This pledge applies to all of my Foundry modules.
 
-A floating window for Midi-QOL damage cards and item and activity recharge rolls. Each viewer sees the cards shared with them. Version **1.2.0**. The module ID is **the-hurt-locker**.
+A floating window for Midi-QOL damage cards and item and activity recharge rolls. Each viewer sees the cards shared with them. Version **1.2.3**. The module ID is **the-hurt-locker**.
 
 ## Install and use
 
@@ -30,9 +30,9 @@ Or install manually:
 
 **Automatically open and close with combat** is enabled by default in module settings, separately for each client. Your window opens when an encounter starts and closes when the last running encounter ends or resets to round zero. Ordinary turns do not reopen a manually closed window. Disable the setting to use only manual controls.
 
-**Include recharge cards** starts enabled for players and disabled for GMs. Existing client preferences take precedence. Players see chat-visible recharge rolls for actors they own, including unlinked NPCs. The item name, outcome, and roll total share the same **Keep** limit as damage cards.
+**Show PC and NPC recharge cards** starts enabled for players and disabled for GMs. Existing client preferences take precedence. Players see chat-visible recharge rolls for actors they own, including unlinked NPCs. The item name, outcome, and roll total share the same **Keep** limit as damage cards.
 
-The active GM refills spent Recharge uses when combatants join encounter setup and again at encounter start. Characters follow dnd5e’s NPC auto-recharge setting on their turns. Chat mode posts rolls, silent mode applies them quietly, and off leaves recharge manual. These mechanics work with the window closed.
+The active GM refills spent Recharge uses when combatants join encounter setup and again at encounter start. The Hurt Locker extends dnd5e’s **Configure Combat → NPCs → Recharge Abilities** setting to PC items and activities at the start of each PC’s turn. Chat mode posts rolls, silent mode applies them quietly, and off leaves recharge manual. These mechanics work with the window closed.
 
 Click a card’s crosshairs to reveal its source in the open chat popout or sidebar. A two-second amber highlight marks the destination. Damage cards without a visible recorded source lead to the damage result itself. Recharge cards lead to their original roll. Chat Log Prune users can jump in either direction within the current filter.
 
@@ -67,6 +67,8 @@ Damage cards in The Hurt Locker show a small timestamp above the expanded target
 **Native feedback limitation:** Midi-QOL updates apply/undo highlighting and some damage display directly in the clicked card's DOM. Those visual changes are not saved to the ChatMessage, so two rendered copies do not automatically share that feedback, and reopening can restore the original presentation. ChatMessage document updates do refresh the corresponding card. This module does not introduce global DOM observers or replace Midi-QOL's damage implementation to synchronize local feedback.
 
 The window omits the original message delete/dismiss controls. Use the regular chat for chat management. It does not add chat history pagination or promise a full set of ChatLog context-menu actions.
+
+The chat jump button uses [Crosshairs](https://github.com/FortAwesome/Font-Awesome/blob/7.0.1/svgs/solid/crosshairs.svg) from Font Awesome Free 7.0.1 by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The SVG viewBox is fitted to the icon.
 
 ## Validation
 

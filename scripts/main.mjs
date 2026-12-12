@@ -110,7 +110,11 @@ async function jumpToChat(id, request) {
 function chatButton(message) {
   let button = document.createElement("button");
   button.type = "button";
-  button.className = "hl-chat-jump fa-solid fa-crosshairs";
+  button.className = "hl-chat-jump";
+  let icon = document.createElement("span");
+  icon.className = "hl-crosshairs";
+  icon.setAttribute("aria-hidden", "true");
+  button.append(icon);
   button.title = message.type === "midi-qol.damage" ? "Show source card in chat" : "Show recharge roll in chat";
   button.setAttribute("aria-label", button.title);
   button.addEventListener("click", event => {
@@ -339,8 +343,10 @@ Hooks.once("init", () => {
 Hooks.once("setup", () => {
   registerTurnRecharge();
   game.settings.register(ID, "includeRecharge", {
-    name: "Include recharge cards",
-    hint: game.user.isGM ? "Show item and activity recharge rolls posted to chat." : "Show visible recharge rolls for actors you own.",
+    name: "Show PC and NPC recharge cards",
+    hint: game.user.isGM
+      ? "Display recharge rolls from chat in your locker. Set automatic rolls for both under Configure Combat → NPCs → Recharge Abilities."
+      : "Show recharge rolls you can see in chat for PCs and NPCs you own. Your GM controls automatic rolls.",
     scope: "client", config: true, type: Boolean, default: !game.user.isGM,
     onChange: () => locker?.feed.reload()
   });
@@ -352,6 +358,16 @@ Hooks.once("ready", () => {
     return;
   }
   game.modules.get(ID).api = Object.freeze({ toggle });
+  Hooks.on("renderCombatSettingsConfig", (_app, element) => {
+    let group = element.querySelector("[name=autoRecharge]")?.closest(".form-group");
+    let hint = group?.querySelector(".hint");
+    if (hint && !hint.querySelector(".hl-pc-recharge")) {
+      let note = document.createElement("span");
+      note.className = "hl-pc-recharge";
+      note.textContent = " The Hurt Locker also applies this setting to PC items and activities at the start of each PC’s turn.";
+      hint.append(note);
+    }
+  });
   startedCombats = new Set(game.combats.contents.filter(combat => combat.started).map(combat => combat.id));
   Hooks.on("createCombat", combat => {
     if (!combat.started) refillCombatants(combat.combatants);

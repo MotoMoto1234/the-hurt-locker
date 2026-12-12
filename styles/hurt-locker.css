@@ -29,6 +29,13 @@
 .hurt-locker .hl-card-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .hurt-locker .hl-card-tools .message-timestamp { font-size: 10px; line-height: 1.2; opacity: 0.75; }
 .hurt-locker .hl-chat-jump { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid #aa875b; border-radius: 4px; background: #272a30; color: #f3c586; font-size: 12px; cursor: pointer; }
+.hurt-locker .hl-crosshairs {
+  width: 15px;
+  height: 15px;
+  background-color: currentColor;
+  mask: url("./crosshairs.svg") center / contain no-repeat;
+  pointer-events: none;
+}
 .hurt-locker .hl-chat-jump:is(:hover, :focus-visible) { outline: 2px solid #d58d42; outline-offset: 1px; background: #443424; color: white; }
 .hurt-locker .hl-card .midi-qol-damage-card { padding: 0; }
 .hurt-locker .hl-card .midi-qol-dmg-header { display: none; }

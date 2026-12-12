@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.3
+
+- Updated the chat jump buttons on damage and recharge cards to use the bundled Font Awesome Free 7 Crosshairs icon.
+
+## 1.2.2
+
+- Clarified which PC and NPC recharge cards appear in the locker and where the GM controls automatic rolls for both.
+
+## 1.2.1
+
+- Fixed the crosshair icons on damage and recharge cards when Carolingian UI applies a custom font to buttons.
+
 ## 1.2.0
 
 - Players can open the locker with the vault button or Alt+H. Midi-QOL’s player cards and visible recharge rolls for owned actors appear in their feed.
