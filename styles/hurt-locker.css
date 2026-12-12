@@ -26,12 +26,15 @@
 .hurt-locker .hl-cards { list-style: none; margin: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
 .hurt-locker .hl-card { flex: none; margin: 0; border: 1px solid #b9b3a7; border-left: 3px solid #b39470; border-radius: 6px; padding: 4px 6px; background: #ede9e0; color: #25242a; }
 .hurt-locker .hl-card:first-child { border-left-color: #d68b3f; }
-.hurt-locker .hl-card > .message-timestamp { align-self: flex-end; padding-inline-end: 4px; font-size: 10px; line-height: 1.2; opacity: 0.75; }
+.hurt-locker .hl-card-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.hurt-locker .hl-card-tools .message-timestamp { font-size: 10px; line-height: 1.2; opacity: 0.75; }
+.hurt-locker .hl-chat-jump { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid #aa875b; border-radius: 4px; background: #272a30; color: #f3c586; font-size: 12px; cursor: pointer; }
+.hurt-locker .hl-chat-jump:is(:hover, :focus-visible) { outline: 2px solid #d58d42; outline-offset: 1px; background: #443424; color: white; }
 .hurt-locker .hl-card .midi-qol-damage-card { padding: 0; }
 .hurt-locker .hl-card .midi-qol-dmg-header { display: none; }
 .hurt-locker .hl-recharge {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 9px;
   padding: 6px 9px;

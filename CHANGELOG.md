@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 — Jump to source card
+
+- Added a crosshairs button to damage and recharge entries. It opens the visible source card in the sidebar or chat popout and highlights it in amber. Damage entries fall back to the damage message when its originating activity is unavailable.
+
 ## 2.1.0 — Player locker and combat recharge
 
 - Players can open The Hurt Locker from chat or with Alt+H. The window opens when combat starts and closes when the last running encounter ends or resets. Each client retains its own window preferences.

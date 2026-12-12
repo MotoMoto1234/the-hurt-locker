@@ -14,9 +14,9 @@ release = args.output / version if args.output else root / "dist" / f"v{version}
 release.mkdir(parents=True, exist_ok=True)
 repo = "https://github.com/MotoMoto1234/the-hurt-locker"
 assert manifest["manifest"] == f"{repo}/releases/download/v{version}/module.json"
-assert manifest["download"] == f"{repo}/releases/download/v{version}/the-hurt-locker-v{version}.zip"
+assert manifest["download"] == f"{repo}/releases/download/v{version}/module.zip"
 files = ["module.json", "README.md", "CHANGELOG.md", "RELEASE-NOTES.md", "scripts/main.mjs", "scripts/feed.mjs", "scripts/recharge.mjs", "styles/hurt-locker.css"]
-archive = release / f"the-hurt-locker-v{version}.zip"
+archive = release / "module.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as zipped:
     for name in files:
         zipped.write(root / name, f"the-hurt-locker/{name}")

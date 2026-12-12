@@ -7,6 +7,8 @@ let windowChanges = Promise.resolve();
 let startedCombats = new Set();
 let buttons = new Set();
 let preferenceWrites = Promise.resolve();
+let jumpRequest = 0;
+let cardPing;
 
 function save(key, value) {
   preferenceWrites = preferenceWrites.then(() => game.settings.set(ID, key, value)).catch(error => {
@@ -42,6 +44,68 @@ function markRechargeCard({ subject }, dialog, message) {
   foundry.utils.setProperty(message, `data.flags.${ID}.rechargeItem`, item.name);
 }
 
+async function findChatCard(log, chat, message, request) {
+  let selector = `:scope > .message[data-message-id="${CSS.escape(message.id)}"]`;
+  let card = log.querySelector(selector);
+  if (card) return card;
+
+  // Foundry prepends history in batches. Only load as far back as this message.
+  let history = game.messages.contents;
+  let first = game.messages.get(log.firstElementChild?.dataset.messageId);
+  let remaining = (first ? history.indexOf(first) : history.length) - history.indexOf(message);
+  while (remaining > 0 && request === jumpRequest && log.isConnected) {
+    let size = Math.min(remaining, CONFIG.ChatMessage.batchSize);
+    await chat.renderBatch(size);
+    card = log.querySelector(selector);
+    if (card) return card;
+    remaining -= size;
+  }
+}
+
+async function jumpToChat(id) {
+  let request = ++jumpRequest;
+  let message = game.messages.get(id);
+  if (!message?.isContentVisible) return ui.notifications.info("This chat card is no longer available.");
+  let origin = message.type === "midi-qol.damage" ? message.getOriginatingMessage() : null;
+  let chat = ui.chat.popout?.rendered ? ui.chat.popout : ui.chat;
+  if (chat.isPopout && chat.minimized) await chat.maximize();
+  chat.activate();
+  let log = chat.element.querySelector(".chat-scroll > .chat-log");
+  let targets = origin && origin !== message ? [origin, message] : [message];
+  for (let target of targets) {
+    if (!target.isContentVisible) continue;
+    let card = await findChatCard(log, chat, target, request);
+    if (request !== jumpRequest) return;
+    if (!card?.isConnected || !target.isContentVisible) continue;
+    card.scrollIntoView({ block: "center", behavior: "instant" });
+    cardPing?.cancel();
+    let glow = { outline: "2px solid #ffbd69", outlineOffset: "-2px", boxShadow: "inset 0 0 12px #e9964275, 0 0 8px #ffc677" };
+    let reducedMotion = card.ownerDocument.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardPing = card.animate(reducedMotion ? [glow, glow] : [
+      glow, { ...glow, offset: 0.55 }, { outline: "2px solid transparent", outlineOffset: "-2px", boxShadow: "inset 0 0 0 transparent" }
+    ], { id: "hurt-locker-chat-ping", duration: 2000, easing: "ease-out" });
+    cardPing.onfinish = event => { if (cardPing === event.target) cardPing = undefined; };
+    return;
+  }
+  ui.notifications.info("This card is unavailable in the chat log.");
+}
+
+function chatButton(message) {
+  let button = document.createElement("button");
+  button.type = "button";
+  button.className = "hl-chat-jump fa-solid fa-crosshairs";
+  button.title = message.type === "midi-qol.damage" ? "Show source card in chat" : "Show recharge roll in chat";
+  button.setAttribute("aria-label", button.title);
+  button.addEventListener("click", event => {
+    event.stopPropagation();
+    jumpToChat(message.id).catch(error => {
+      console.error("The Hurt Locker | Could not locate chat card", error);
+      ui.notifications.warn("The Hurt Locker could not locate this chat card.");
+    });
+  });
+  return button;
+}
+
 function renderRechargeCard(message, { itemName, success, total }) {
   let node = document.createElement("li");
   node.className = "hl-recharge";
@@ -57,7 +121,7 @@ function renderRechargeCard(message, { itemName, success, total }) {
   let result = document.createElement("span");
   result.className = "hl-recharge-roll";
   result.textContent = `Roll ${total}`;
-  node.append(name, outcome, result);
+  node.append(name, outcome, result, chatButton(message));
   return node;
 }
 
@@ -84,6 +148,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
         node.className = "hl-card-error";
         node.dataset.messageId = message.id;
         node.textContent = "This card could not be rendered. Check the original in chat.";
+        node.append(chatButton(message));
         return node;
       }
     });
@@ -151,7 +216,11 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
     node.classList.add("hl-card");
     let header = node.querySelector(":scope > .message-header");
     let timestamp = header?.querySelector(".message-timestamp");
-    if (timestamp) header.before(timestamp);
+    let tools = document.createElement("div");
+    tools.className = "hl-card-tools";
+    if (timestamp) tools.append(timestamp);
+    tools.append(chatButton(message));
+    node.prepend(tools);
     header?.remove();
     node.querySelector(".midi-qol-damage-card")?.classList.remove("collapsed");
     node.querySelectorAll(".message-delete, .message-dismiss").forEach(control => control.remove());
