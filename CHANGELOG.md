@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.3 — Carolingian UI hotfix
+
+- Damage cards in the locker keep their background and text colors when Carolingian UI styles the chat log. This includes whispered and blind cards.
+
 ## 2.2.2 — Dark mode and chat buttons
 
 - Damage cards follow Foundry’s application theme. Dark mode uses charcoal cards with brighter HP icons, healing totals, and damage controls.

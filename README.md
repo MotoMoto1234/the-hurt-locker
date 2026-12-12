@@ -1,6 +1,6 @@
 # The Hurt Locker
 
-[![The Hurt Locker 2.2.2](https://img.shields.io/badge/The%20Hurt%20Locker-2.2.2-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.2.2)
+[![The Hurt Locker 2.2.3](https://img.shields.io/badge/The%20Hurt%20Locker-2.2.3-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.2.3)
 [![Foundry VTT 14.371](https://img.shields.io/badge/Foundry%20VTT-14.371-287D3C?style=for-the-badge&logo=foundryvirtualtabletop&logoColor=white)](#compatibility-and-behavior)
 [![D&D 5e 6.1.2](https://img.shields.io/badge/D%26D%205e-6.1.2-A12635?style=for-the-badge&logo=dungeonsanddragons&logoColor=white)](#compatibility-and-behavior)
 [![Midi-QOL 14.7.2](https://img.shields.io/badge/Midi--QOL-14.7.2-684785?style=for-the-badge)](#compatibility-and-behavior)
@@ -11,14 +11,14 @@
 > **My release-testing pledge**  
 > I test every build in my live Foundry games before releasing it. Hotfixes are the only exception. This pledge applies to all of my Foundry modules.
 
-A floating damage and recharge window for GMs and players. V14 prerelease **2.2.2**. The module ID is **the-hurt-locker**.
+A floating damage and recharge window for GMs and players. V14 prerelease **2.2.3**. The module ID is **the-hurt-locker**.
 
 ## Install and use
 
-After the prerelease is published, use this version-specific manifest in Foundry Setup.
+Use this version-specific manifest in Foundry Setup.
 
 ```
-https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.2.2/module.json
+https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.2.3/module.json
 ```
 
 Or install manually:
@@ -62,7 +62,7 @@ The V14 prerelease targets Foundry **14.371**, dnd5e **6.1.2**, and Midi-QOL **1
 
 The module renders damage cards using Foundry's message renderer, allowing dnd5e's damage-message model to attach Midi-QOL's apply, undo, and multiplier handlers. It does not manually attach a second set of damage handlers or forward clicks into the main chat. The original chat remains intact, and DOM pruning in the main chat does not remove cards here. Actual message deletion does remove/refill cards here.
 
-Damage cards follow Foundry’s application color scheme. Dark mode uses charcoal cards with brighter HP, healing, and control colors. Light mode uses parchment cards. A small timestamp appears above the expanded target rows.
+Damage cards follow Foundry’s application color scheme. Dark mode uses charcoal cards with brighter HP, healing, and control colors. Light mode uses parchment cards. With Carolingian UI enabled, these colors apply inside the locker while the chat log keeps its own theme. A small timestamp appears above the expanded target rows.
 
 **Native feedback limitation:** Midi-QOL updates apply/undo highlighting and some damage display directly in the clicked card's DOM. Those visual changes are not saved to the ChatMessage, so two rendered copies do not automatically share that feedback, and reopening can restore the original presentation. ChatMessage document updates do refresh the corresponding card. This module does not introduce global DOM observers or replace Midi-QOL's damage implementation to synchronize local feedback.
 
@@ -70,7 +70,7 @@ The window omits the original message delete/dismiss controls. Use the regular c
 
 ## Validation and packaging
 
-See `RELEASE-NOTES.md` for the 2.2.2 changes and test results. To reproduce the packages from the module directory, run:
+See `RELEASE-NOTES.md` for the 2.2.3 changes and test results. To reproduce the packages from the module directory, run:
 
 ```
 python tools/build_release.py --output ../Releases/the-hurt-locker
