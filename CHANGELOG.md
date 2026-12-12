@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.2 — Dark mode and chat buttons
+
+- Damage cards follow Foundry’s application theme. Dark mode uses charcoal cards with brighter HP icons, healing totals, and damage controls.
+- Gold Font Awesome Free crosshairs now sit inside a larger button on damage and recharge entries.
+
 ## 2.2.1 — Jump to newer chat cards
 
 - Crosshairs can page forward to a newer card when Chat Log Prune has trimmed the bottom of the sidebar or chat popout. Active chat filters still apply.

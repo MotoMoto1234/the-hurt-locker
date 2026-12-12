@@ -1,5 +1,7 @@
-# The Hurt Locker 2.2.1 — Foundry V14 prerelease
+# The Hurt Locker 2.2.2 — Foundry V14 prerelease
 
-With Chat Log Prune enabled, clicking the crosshairs now loads newer cards when you have scrolled back and Prune has removed them from the displayed log. The jump follows the active chat filter and highlights the visible destination in amber.
+Damage cards now follow Foundry’s application theme. In dark mode, charcoal backgrounds match the recharge rows, and brighter colors make HP changes, healing, Apply, and Undo easier to read. Light mode keeps the parchment cards.
 
-Tested in the dedicated Foundry 14.371 world with dnd5e 6.1.2, Midi-QOL 14.7.2, and Chat Log Prune 1.1.12. The crosshairs restored newer cards in sidebar and popped-out chat, respected an active filter, and loaded older cards with pruning enabled and disabled. GM and player checks also covered damage controls, private messages, and recharge rolls.
+Look for the larger gold crosshairs on damage and recharge entries to jump to the source in chat. The button uses the solid crosshairs icon from Font Awesome Free.
+
+Verified dark and light theme switching for GM and player cards in the dedicated Foundry 14.371 test world with dnd5e 6.1.2 and Midi-QOL 14.7.2. Chat jumps passed with Chat Log Prune 1.1.12 enabled and disabled.

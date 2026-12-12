@@ -107,7 +107,11 @@ async function jumpToChat(id, request) {
 function chatButton(message) {
   let button = document.createElement("button");
   button.type = "button";
-  button.className = "hl-chat-jump fa-solid fa-crosshairs";
+  button.className = "hl-chat-jump";
+  let icon = document.createElement("i");
+  icon.className = "fa-solid fa-crosshairs";
+  icon.setAttribute("aria-hidden", "true");
+  button.append(icon);
   button.title = message.type === "midi-qol.damage" ? "Show source card in chat" : "Show recharge roll in chat";
   button.setAttribute("aria-label", button.title);
   button.addEventListener("click", event => {
@@ -189,7 +193,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
           <h3>All quiet. For now.</h3><p>${game.user.isGM ? "Midi-QOL damage cards will appear here." : "Damage cards shared with players will appear here."}</p>
           <p>${game.user.isGM ? "Enable recharge cards in module settings to see rolls posted to chat." : "Recharge rolls for actors you own appear here when enabled."}</p>
         </div>
-        <ol class="hl-cards themed theme-light" aria-label="Recent cards, newest first"></ol>
+        <ol class="hl-cards" aria-label="Recent cards, newest first"></ol>
       </div>
       <footer class="hl-footer"><span class="hl-count">0 cards</span><span>NEWEST FIRST <span aria-hidden="true">↑</span></span></footer>`;
     let select = shell.querySelector(".hl-limit");

@@ -26,9 +26,31 @@
 .hurt-locker .hl-cards { list-style: none; margin: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
 .hurt-locker .hl-card { flex: none; margin: 0; border: 1px solid #b9b3a7; border-left: 3px solid #b39470; border-radius: 6px; padding: 4px 6px; background: #ede9e0; color: #25242a; }
 .hurt-locker .hl-card:first-child { border-left-color: #d68b3f; }
+body.theme-dark .hurt-locker .hl-card {
+  color-scheme: dark;
+  background: #232830;
+  color: var(--hl-ink);
+  border-color: #454a55;
+  border-left-color: #92704c;
+}
+body.theme-dark .hurt-locker .hl-card:first-child { border-left-color: var(--hl-accent); }
+body.theme-dark .hurt-locker .hl-card .message-content { color: inherit; }
+body.theme-dark .hurt-locker .midi-qol-dmg-row + .midi-qol-dmg-row { border-top: 1px solid #ffffff12; }
+body.theme-dark .hurt-locker :is(.midi-qol-dmg-multiplier, .midi-qol-dmg-btn) {
+  color: var(--hl-ink);
+  background-color: #161b22;
+  border-color: #58606e;
+}
+body.theme-dark .hurt-locker .midi-qol-dmg-btn:is(:hover, :focus-visible) { border-color: var(--hl-accent); }
+body.theme-dark .hurt-locker :is(.midi-qol-dmg-healing, .midi-qol-enable-damage-button) { color: #89dbac; }
+body.theme-dark .hurt-locker :is(.midi-qol-dmg-hp .fa-heart, .midi-qol-disable-damage-button) { color: #ff8787; }
+body.theme-dark .hurt-locker .midi-qol-dmg-temp .fa-shield-alt { color: #85c5ff; }
+body.theme-dark .hurt-locker .hl-card .fa-heart-crack { color: #e6cbb0; }
+body.theme-dark .hurt-locker .midi-qol-dmg-tempmax .fa-skull { color: #cba7fa; }
 .hurt-locker .hl-card-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .hurt-locker .hl-card-tools .message-timestamp { font-size: 10px; line-height: 1.2; opacity: 0.75; }
-.hurt-locker .hl-chat-jump { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid #aa875b; border-radius: 4px; background: #272a30; color: #f3c586; font-size: 12px; cursor: pointer; }
+.hurt-locker .hl-chat-jump { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid #97764e; border-radius: 5px; background: #1c2027; color: #f3c586; font-size: 15px; cursor: pointer; }
+.hurt-locker .hl-chat-jump > i { margin: 0; font-size: inherit; pointer-events: none; }
 .hurt-locker .hl-chat-jump:is(:hover, :focus-visible) { outline: 2px solid #d58d42; outline-offset: 1px; background: #443424; color: white; }
 .hurt-locker .hl-card .midi-qol-damage-card { padding: 0; }
 .hurt-locker .hl-card .midi-qol-dmg-header { display: none; }
