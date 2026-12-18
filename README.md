@@ -11,69 +11,80 @@
 > **My release-testing pledge**  
 > I test every build in my live Foundry games before releasing it. Hotfixes are the only exception. This pledge applies to all of my Foundry modules.
 
-A floating damage and recharge window for GMs and players. V14 prerelease **2.2.3**. The module ID is **the-hurt-locker**.
+**Take your time reading a damage tooltip. The rest of the table can keep rolling.**
 
-## Install and use
+I built The Hurt Locker for my West Marches games. I’d hover over a token on a Midi-QOL damage card, someone would roll, and the card would slide out from under my mouse. I gave those cards their own window. Then my players asked for one too.
 
-Use this version-specific manifest in Foundry Setup.
+The locker keeps recent damage, healing and recharge results beside the map. Ordinary chat rolls leave the window alone. Hover over a target to read Midi-QOL’s tooltip, correct one creature’s damage after a six-target fireball, or jump back to the spell in chat.
 
-```
-https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.2.3/module.json
-```
+[Install for V14](#get-started) · [Set up damage cards](#set-up-damage-cards) · [How recharge works](#how-recharge-works) · [Still on V13?](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.2.4)
 
-Or install manually:
+## Get started
 
-1. Extract the release ZIP into your Foundry user-data `Data/modules` directory. The result should be `Data/modules/the-hurt-locker/module.json`.
-2. Enable **The Hurt Locker** in Manage Modules alongside Midi-QOL, then reload.
-3. Click the vault button beside the chat controls, or press **Alt+H**. Rebind it in Configure Controls → The Hurt Locker if that shortcut is already used.
-4. Set **Keep** to 3–10 cards (default: 5). This is also available in module settings.
+1. In **Foundry Setup → Add-on Modules → Install Module**, search for **The Hurt Locker**. For a direct install, paste this URL into **Manifest URL**.
 
-**Automatically open and close with combat** is enabled by default in module settings, separately for each client. Each user's window opens when an encounter starts and closes when the last running encounter ends or resets to round zero. Ordinary turns do not reopen a manually closed window. Disable the setting to use only manual controls.
+   ```text
+   https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.2.3/module.json
+   ```
 
-**Include recharge cards** shows the item name, outcome, and roll total. It defaults on for players and off for GMs. Players see only chat-visible recharge rolls from actors they own, including controlled NPCs. GMs can see recharge rolls for any actor where the message content is visible. Recharge and damage cards share the **Keep** limit.
+2. In your D&D 5e world, enable **The Hurt Locker**, **Midi-QOL** and **libWrapper** under **Manage Modules**.
+3. Click the **vault** beside the chat controls or press **Alt+H**. You can change the shortcut in **Configure Controls → The Hurt Locker**.
 
-**Encounter recharge** runs on the active GM. Adding an actor during encounter setup or starting the encounter restores spent item and activity uses with a d6 Recharge recovery profile. This includes unlinked token actors and player-owned NPCs. Normal turns and additions to a running encounter do not trigger this refill.
+> [!NOTE]
+> **GMs, enabling the module also changes recharge behavior.** Spent Recharge abilities refill during encounter setup and at combat start. This works even with the window closed. [See exactly what refills and when.](#how-recharge-works)
 
-**Turn-start recharge** extends dnd5e’s NPC auto-recharge setting to characters. Choose the system’s post-to-chat mode for visible rolls, silent mode for automatic rolls without cards, or off for manual rolls. The encounter refill is independent of that setting.
+## Set up damage cards
 
-Move and resize the window normally. Position, dimensions, card limit, and whether it was open are remembered on this client. An open window returns after reloading. Closing it stops all card rendering and releases its card DOM; reopening loads the latest matching messages. The normal Foundry minimize control is also available, but minimizing does not stop updates; use the toggle or close button to do that.
+The locker shows the cards Midi-QOL creates. The GM can choose how much control to keep and what to share.
 
-Cards are ordered newest first. Use the crosshairs on a locker entry to show its source in chat. Damage entries jump to the originating attack or activity when visible, with the damage card as a fallback. Recharge entries jump to their original roll. The destination glows amber for two seconds. Configure Midi-QOL to create damage cards and enable its player damage view to share results with players. The player window uses Midi-QOL’s player template and Foundry’s message visibility rules. Existing stored cards of the current Midi-QOL damage-message type can populate the window immediately. Legacy HTML-only cards from older Midi-QOL versions are deliberately excluded.
+| What you want | What to choose in Midi-QOL |
+| --- | --- |
+| Review damage before applying it | Set **Auto apply damage to target** to **No + damage card**. |
+| Apply damage automatically and keep the option to undo it | Choose **Yes + damage card**. |
+| Let players see results | Set **Show a player's damage card** to **Show player results**. Choose a variant with buttons or NPC results if you want to share those too. |
 
-When already at the top (within 2 pixels), new or updated cards keep the view at the top. Browser scroll anchoring is disabled there so delayed content growth does not move the view away. When reading farther down, the module does not force a scroll; normal browser anchoring applies, subject to cards being replaced or removed by the limit.
+**GMs** see expanded target rows, HP changes, healing and temporary HP. Use Midi-QOL’s multiplier, apply and undo controls right in the locker. On a multi-target card, you can change one target without redoing everyone else.
 
-The API `game.modules.get("the-hurt-locker").api.toggle()` toggles the current user's window.
+**Players** see the player view shared by Midi-QOL. GM whispers stay private. If players only see some results, check whether Midi-QOL is set to show a player card only when rolled and applied damage differ.
 
-## Performance design
+**Need the original roll?** Click the gold crosshairs. The locker highlights the attack or activity in the open chat popout or sidebar for two seconds. If the source is missing or private, it looks for the damage result instead. On a recharge card, the crosshairs take you to the roll itself.
 
-- A separate ApplicationV2, not a second ChatLog and not a replacement for `CONFIG.ui.chat`.
-- At most 3–10 connected card elements; no hidden backlog of rendered messages.
-- One backwards pass over message data on opening, refilling after a retained card disappears, or changing the limit. Ordinary chat traffic does not rescan history.
-- Creation and updates filter message metadata first. Relevant bursts coalesce over 75 ms. Only new or changed cards render; unaffected nodes remain in place.
-- Rendering is serialized and stale asynchronous results are discarded on changes or closing. Detached replacement elements are assembled before the DOM update.
-- Feed updates use no polling or MutationObserver. Only a user-requested jump searches the active chat log and loads chat history in the direction of the target when needed. Each card batch reads the scroll position once before DOM changes and resets it only if already at the top; it does not measure individual card heights. The fixed-size window has a separately scrolling area with layout containment.
-- New recharge messages store the item name as chat metadata when dnd5e creates the message. The feed reads existing chat documents. An explicit jump to an older card uses Foundry’s native chat history loader. Damage actions are Midi-QOL's native controls.
+## How recharge works
 
-Rendering a damage card still invokes Foundry/system/module render hooks. A busy module stack or a card with many targets can therefore have a cost even with a small cap. These bounds control this module's workload; they do not eliminate all browser reflow or third-party hook work.
+A dragon spent its breath weapon in the last encounter. When you add it to the next encounter during setup, the active GM’s client restores the spent use. Once the dragon breathes fire again, the normal turn-start recharge rules take over.
+
+| When | What happens |
+| --- | --- |
+| A combatant joins during setup | Spent item and activity uses with a **Recharge** recovery profile refill. This includes unlinked tokens and player-owned NPCs. |
+| Combat starts | The locker checks the combatants again and refills any spent Recharge uses. Adding a combatant after combat starts skips this refill. |
+| A character starts a turn | The locker extends the D&D 5e NPC recharge setting to undefeated player characters. D&D 5e continues to handle NPC turns. |
+
+Under **Configure Combat → NPCs → Recharge Abilities**, choose **Recharge and display chat card** to see rolls, **Recharge without creating chat card** for silent rolls, or **Do not recharge automatically** to roll manually. This setting controls turn-start rolls. **Encounter refills still happen in all three modes.**
+
+Turn on **Include recharge cards** to see the item name, die total and whether it recharged. Players start with this on and see chat-visible rolls for actors they own. GMs start with it off and can opt in to visible rolls for all actors. Hiding cards only changes your display.
+
+## Make it fit your table
+
+- **Keep** sets a combined limit of **3–10** damage and recharge cards. The default is **5**. Scroll down to read an older result without being pulled back to the top when a new one arrives.
+- **Automatically open and close with combat** is on by default. The window opens at combat start and closes when the last running encounter ends or resets. Close it mid-fight and it stays closed through turn changes.
+- **Move, resize or minimize** the window. Each client remembers its layout and open state. Minimize to keep updating, or close to pause card rendering. Reopening loads the latest matching messages.
+- **Light and dark themes** follow Foundry’s application colors. With Carolingian UI, the locker keeps its parchment or charcoal cards while chat keeps its own styling.
 
 ## Compatibility and behavior
 
-The V14 prerelease targets Foundry **14.371**, dnd5e **6.1.2**, and Midi-QOL **14.7.2**. Midi-QOL can whisper a damage card to GMs or share a single card with a player view. GMs see the full native controls in either case.
+**The Hurt Locker 2.2.3** targets **Foundry VTT 14.371**, **D&D 5e 6.1.2**, **Midi-QOL 14.7.2** and **libWrapper**. The manifest supports D&D 5e 6.1.2–6.1.99 and Midi-QOL 14.7.2–14.7.99. The `main` branch still serves the V13 manifest. For Foundry V13, use [The Hurt Locker 1.2.4](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.2.4).
 
-The module renders damage cards using Foundry's message renderer, allowing dnd5e's damage-message model to attach Midi-QOL's apply, undo, and multiplier handlers. It does not manually attach a second set of damage handlers or forward clicks into the main chat. The original chat remains intact, and DOM pruning in the main chat does not remove cards here. Actual message deletion does remove/refill cards here.
+- **Chat Log Prune** is optional. The crosshairs can load older and newer messages within your current filter. Clear the filter if it hides the destination. Trimming chat from view leaves locker cards intact. Deleting a message removes its card.
+- **Did that damage apply?** Midi-QOL can change button highlights only on the copy you clicked. If chat and the locker look different, check the actor’s HP before applying damage again.
+- **Empty locker?** Check for a recent Midi-QOL damage card in chat and confirm the settings above. Older HTML-only damage cards and silent recharge rolls have no entry. Manage or delete messages in regular chat.
 
-Damage cards follow Foundry’s application color scheme. Dark mode uses charcoal cards with brighter HP, healing, and control colors. Light mode uses parchment cards. With Carolingian UI enabled, these colors apply inside the locker while the chat log keeps its own theme. A small timestamp appears above the expanded target rows.
+<details>
+<summary>Hotbar shortcut and performance</summary>
 
-**Native feedback limitation:** Midi-QOL updates apply/undo highlighting and some damage display directly in the clicked card's DOM. Those visual changes are not saved to the ChatMessage, so two rendered copies do not automatically share that feedback, and reopening can restore the original presentation. ChatMessage document updates do refresh the corresponding card. This module does not introduce global DOM observers or replace Midi-QOL's damage implementation to synchronize local feedback.
+To toggle your own window from a script macro, use `game.modules.get("the-hurt-locker").api.toggle()`.
 
-The window omits the original message delete/dismiss controls. Use the regular chat for chat management. It does not add chat history pagination or promise a full set of ChatLog context-menu actions.
+The locker groups bursts of updates and renders only new or changed cards. It keeps at most ten cards on screen and loads chat history on demand when you click the crosshairs. Other modules’ chat hooks still run when Foundry renders a damage card.
 
-## Validation and packaging
+</details>
 
-See `RELEASE-NOTES.md` for the 2.2.3 changes and test results. To reproduce the packages from the module directory, run:
-
-```
-python tools/build_release.py --output ../Releases/the-hurt-locker
-```
-
-The builder writes the installable module, source archive, prerelease manifest, release notes and SHA-256 checksums to the version subfolder. See `RELEASE-SETUP.md` for publishing instructions.
+[Release notes](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.2.3) · [V14 source](https://github.com/MotoMoto1234/the-hurt-locker/tree/v14-2.0) · [Report an issue](https://github.com/MotoMoto1234/the-hurt-locker/issues) · [Support Moto on Ko-fi](https://ko-fi.com/motomoto0295)
