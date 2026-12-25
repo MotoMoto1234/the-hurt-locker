@@ -3,16 +3,18 @@ export function cardLimit(value) {
 }
 
 export function isDamageCard(message, isGM) {
-  if (!message?.isContentVisible || message.type !== "midi-qol.damage") return false;
+  if (!message?.visible || !message.isContentVisible || message.type !== "midi-qol.damage") return false;
   if (!isGM) return message.system?.playerView === true;
   return !message.flags?.["midi-qol"]?.playerDamageCard && Array.isArray(message.flags?.["midi-qol"]?.undoDamage);
 }
 
 export function rechargeCardData(message, isGM) {
-  if (!message?.isContentVisible || !["recharge", "base"].includes(message.type)) return null;
+  if (!message?.visible || !message.isContentVisible || !["recharge", "base"].includes(message.type)) return null;
   let roll = message.rolls?.[0];
   if (!Number.isFinite(roll?.total) || typeof roll.isSuccess !== "boolean") return null;
-  let actor = message.constructor.getSpeakerActor(message.speaker);
+  let speaker = message.speaker;
+  let actor = speaker?.token ? game.scenes.get(speaker.scene)?.tokens.get(speaker.token)?.actor
+    : speaker?.actor ? game.actors.get(speaker.actor) : null;
   if (!isGM && !actor?.isOwner) return null;
 
   let itemName = message.flags?.["the-hurt-locker"]?.rechargeItem;
@@ -31,7 +33,7 @@ export function rechargeCardData(message, isGM) {
   return { itemName, success: roll.isSuccess, total: roll.total };
 }
 
-function isLockerCard(message, isGM, includeRecharge) {
+export function isLockerCard(message, isGM, includeRecharge) {
   return isDamageCard(message, isGM) || Boolean(includeRecharge && rechargeCardData(message, isGM));
 }
 
@@ -132,7 +134,7 @@ export class DamageFeed {
         return;
       }
       this.nodes = next;
-      this.commit(cards.map(card => next.get(card.id)));
+      this.commit(cards.filter(card => isLockerCard(card, this.isGM(), this.includeRecharge())).map(card => next.get(card.id)).filter(Boolean));
     } finally {
       this.running = false;
       if (this.active && (revision !== this.revision || generation !== this.generation)) this.schedule();

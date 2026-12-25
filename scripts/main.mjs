@@ -1,5 +1,7 @@
-import { cardLimit, DamageFeed, rechargeCardData } from "./feed.mjs";
+import { cardLimit, DamageFeed, rechargeCardData, isLockerCard } from "./feed.mjs";
 import { refillCombatants, registerTurnRecharge } from "./recharge.mjs";
+import { registerRouting, refreshRouting, routed, availableSource, renderLockerMessage } from "./routing.mjs";
+import { registerTrackerSettings, startTracker, refreshStrip } from "./turns.mjs";
 
 let ID = "the-hurt-locker";
 let locker;
@@ -7,6 +9,7 @@ let windowChanges = Promise.resolve();
 let startedCombats = new Set();
 let buttons = new Set();
 let preferenceWrites = Promise.resolve();
+
 let jumpRequest = 0;
 let pendingJump = Promise.resolve();
 let cardPing;
@@ -79,18 +82,21 @@ async function findChatCard(log, chat, message, request) {
 async function jumpToChat(id, request) {
   if (request !== jumpRequest) return;
   let message = game.messages.get(id);
-  if (!message?.isContentVisible) return ui.notifications.info("This chat card is no longer available.");
-  let origin = message.type === "midi-qol.damage" ? message.getOriginatingMessage() : null;
+  if (!eligible(message)) return ui.notifications.info("This chat card is no longer available.");
+  let origin = availableSource(message);
   let chat = ui.chat.popout?.rendered ? ui.chat.popout : ui.chat;
   if (chat.isPopout && chat.minimized) await chat.maximize();
   chat.activate();
   let log = chat.element.querySelector(".chat-scroll > .chat-log");
-  let targets = origin && origin !== message ? [origin, message] : [message];
+  let targets = origin && origin !== message ? [origin] : [];
+  if (!routed(message)) targets.push(message);
   for (let target of targets) {
-    if (!target.isContentVisible) continue;
+    if (!target.visible || !target.isContentVisible) continue;
     let card = await findChatCard(log, chat, target, request);
     if (request !== jumpRequest) return;
-    if (!card?.isConnected || !target.isContentVisible) continue;
+    if (!eligible(game.messages.get(id))) return;
+    if (!game.messages.has(target.id) || !target.visible || !target.isContentVisible
+      || routed(target) || card?.classList.contains("hl-routed") || !card?.isConnected || !card.getClientRects().length) continue;
     card.scrollIntoView({ block: "center", behavior: "instant" });
     cardPing?.cancel();
     let glow = { outline: "2px solid #ffbd69", outlineOffset: "-2px", boxShadow: "inset 0 0 12px #e9964275, 0 0 8px #ffc677" };
@@ -108,8 +114,8 @@ function chatButton(message) {
   let button = document.createElement("button");
   button.type = "button";
   button.className = "hl-chat-jump";
-  let icon = document.createElement("i");
-  icon.className = "fa-solid fa-crosshairs";
+  let icon = document.createElement("span");
+  icon.className = "hl-crosshairs";
   icon.setAttribute("aria-hidden", "true");
   button.append(icon);
   button.title = message.type === "midi-qol.damage" ? "Show source card in chat" : "Show recharge roll in chat";
@@ -140,8 +146,13 @@ function renderRechargeCard(message, { itemName, success, total }) {
   let result = document.createElement("span");
   result.className = "hl-recharge-roll";
   result.textContent = `Roll ${total}`;
-  node.append(name, outcome, result, chatButton(message));
+  node.append(name, outcome, result);
+  if (!routed(message)) node.append(chatButton(message));
   return node;
+}
+
+function eligible(message) {
+  return isLockerCard(message, game.user.isGM, game.settings.get(ID, "includeRecharge"));
 }
 
 class HurtLocker extends foundry.applications.api.ApplicationV2 {
@@ -166,8 +177,8 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
         let node = document.createElement("li");
         node.className = "hl-card-error";
         node.dataset.messageId = message.id;
-        node.textContent = "This card could not be rendered. Check the original in chat.";
-        node.append(chatButton(message));
+        node.textContent = "This card could not be rendered. Check chat or disable exclusive routing.";
+        if (!routed(message) || availableSource(message)) node.append(chatButton(message));
         return node;
       }
     });
@@ -182,6 +193,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
         <div class="hl-insignia" aria-hidden="true"><i class="fa-solid fa-vault"></i></div>
         <div><div class="hl-eyebrow">${game.user.isGM ? "GAME MASTER" : "PLAYER"} / DAMAGE CONTROL</div><h2>The Hurt Locker</h2></div>
       </header>
+      <section class="hl-turn" aria-label="Combat turn tracker" hidden></section>
       <div class="hl-toolbar">
         <span><span class="hl-status-dot" aria-hidden="true"></span> Latest cards</span>
         <label>Keep <select class="hl-limit" aria-label="Number of cards to keep">
@@ -209,6 +221,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
   _replaceHTML(result, content) { content.replaceChildren(result); }
 
   _onRender() {
+    refreshStrip();
     this.feed.open();
     void save("open", true);
     updateButtons();
@@ -229,16 +242,18 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
   }
 
   async renderCard(message) {
+    if (!eligible(message)) return null;
     let recharge = rechargeCardData(message, game.user.isGM);
     if (recharge) return renderRechargeCard(message, recharge);
-    let node = await foundry.applications.sidebar.tabs.ChatLog.renderMessage(message, { canDelete: false, canClose: false });
+    let node = await renderLockerMessage(message);
+    if (!eligible(message)) return null;
     node.classList.add("hl-card");
     let header = node.querySelector(":scope > .message-header");
     let timestamp = header?.querySelector(".message-timestamp");
     let tools = document.createElement("div");
     tools.className = "hl-card-tools";
     if (timestamp) tools.append(timestamp);
-    tools.append(chatButton(message));
+    if (!routed(message) || availableSource(message)) tools.append(chatButton(message));
     node.prepend(tools);
     header?.remove();
     node.querySelector(".midi-qol-damage-card")?.classList.remove("collapsed");
@@ -304,9 +319,10 @@ function combatChanged(combat, deleted = false) {
 }
 
 Hooks.once("init", () => {
+  registerTrackerSettings();
   game.settings.register(ID, "autoCombat", {
     name: "Automatically open and close with combat",
-    hint: "Open your window when combat starts and close it when the last running encounter ends or resets.",
+    hint: "Open The Hurt Locker when combat starts and close it when the last running encounter ends or resets. Applies to this client only.",
     scope: "client", config: true, type: Boolean, default: true
   });
   game.settings.register(ID, "cardLimit", {
@@ -329,13 +345,22 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("setup", () => {
-  game.settings.register(ID, "includeRecharge", {
-    name: "Include recharge cards",
-    hint: game.user.isGM ? "Show item and activity recharge rolls posted to chat." : "Show visible recharge rolls for actors you own.",
-    scope: "client", config: true, type: Boolean, default: !game.user.isGM,
-    onChange: () => locker?.feed.reload()
-  });
   registerTurnRecharge();
+  game.settings.register(ID, "includeRecharge", {
+    name: "Show PC and NPC recharge cards",
+    hint: game.user.isGM
+      ? "Display recharge rolls from chat in your locker. Set automatic rolls for both under Configure Combat → NPCs → Recharge Abilities."
+      : "Show recharge rolls you can see in chat for PCs and NPCs you own. Your GM controls automatic rolls.",
+    scope: "client", config: true, type: Boolean, default: !game.user.isGM,
+    onChange: () => {
+      if (game.settings.get(ID, "routeRecharge")) refreshRouting();
+      locker?.feed.reload();
+    }
+  });
+  registerRouting(foundry.utils.debounce(() => {
+    refreshRouting();
+    if (locker?.feed.active) locker.feed.open();
+  }, 50));
 });
 
 Hooks.once("ready", () => {
@@ -344,6 +369,17 @@ Hooks.once("ready", () => {
     return;
   }
   game.modules.get(ID).api = Object.freeze({ toggle });
+  startTracker(() => locker?.rendered ? locker.element?.querySelector(".hl-turn") : null);
+  Hooks.on("renderCombatSettingsConfig", (_app, element) => {
+    let group = element.querySelector("[name=autoRecharge]")?.closest(".form-group");
+    let hint = group?.querySelector(".hint");
+    if (hint && !hint.querySelector(".hl-pc-recharge")) {
+      let note = document.createElement("span");
+      note.className = "hl-pc-recharge";
+      note.textContent = " The Hurt Locker also applies this setting to PC items and activities at the start of each PC’s turn.";
+      hint.append(note);
+    }
+  });
   startedCombats = new Set(game.combats.contents.filter(combat => combat.started).map(combat => combat.id));
   Hooks.on("createCombat", combat => {
     if (!combat.started) refillCombatants(combat.combatants);
@@ -358,6 +394,20 @@ Hooks.once("ready", () => {
   Hooks.on("createChatMessage", message => locker?.feed.changed(message));
   Hooks.on("updateChatMessage", message => locker?.feed.changed(message));
   Hooks.on("deleteChatMessage", message => locker?.feed.changed(message, true));
+  if (!game.user.isGM) {
+    let ownershipChanged = () => {
+      locker?.feed.reload();
+      if (game.settings.get(ID, "routeRecharge") && game.settings.get(ID, "includeRecharge")) refreshRouting();
+    };
+    Hooks.on("updateActor", (_actor, changes) => {
+      if ("ownership" in changes) ownershipChanged();
+    });
+    Hooks.on("deleteActor", ownershipChanged);
+    Hooks.on("deleteToken", ownershipChanged);
+    Hooks.on("updateToken", (_token, changes) => {
+      if (["actorId", "actorLink", "delta"].some(key => key in changes)) ownershipChanged();
+    });
+  }
   addButton(document.getElementById("chat-controls"));
   if (game.settings.get(ID, "open")) void changeWindow(true);
 });

@@ -1,8 +1,8 @@
-let pending = new WeakMap();
+let pending = new Map();
 
 function* spentRecharges(actor) {
   for (let item of actor.items) {
-    if (item.isHidden) continue;
+    if (item.isHidden || item.dependentOrigin?.active === false) continue;
     let uses = item.system.uses;
     if (isSpentRecharge(uses)) yield { item, uses, path: "system.uses.spent" };
     for (let activity of item.system.activities ?? []) {
@@ -17,10 +17,11 @@ function isSpentRecharge(uses) {
 }
 
 function queue(actor, task) {
-  let next = (pending.get(actor) ?? Promise.resolve()).then(task).catch(error => {
-    console.error(`The Hurt Locker | Could not recharge ${actor.name}`, error);
-  });
-  pending.set(actor, next);
+  let key = actor.uuid;
+  let next = (pending.get(key) ?? Promise.resolve()).catch(() => {}).then(task);
+  pending.set(key, next);
+  let clear = () => { if (pending.get(key) === next) pending.delete(key); };
+  next.then(clear, clear);
   return next;
 }
 
@@ -35,7 +36,7 @@ export function refillCombatants(combatants) {
         updates.get(item.id)[path] = 0;
       }
       if (updates.size) await actor.updateEmbeddedDocuments("Item", [...updates.values()]);
-    });
+    }).catch(error => console.error(`The Hurt Locker | Could not refill ${actor.name}`, error));
   }
 }
 
@@ -43,14 +44,15 @@ export function registerTurnRecharge() {
   libWrapper.register("the-hurt-locker", "CONFIG.Combat.documentClass.prototype._onStartTurn", async function(wrapped, combatant, context) {
     let actor = combatant.actor;
     if (actor && game.user.isActiveGM) {
-      let mode = game.settings.get("dnd5e", "autoRecharge");
-      if (actor.type === "character" && !combatant.isDefeated && mode !== "no") {
-        await queue(actor, async () => {
-          for (let { uses } of spentRecharges(actor)) {
-            await uses.rollRecharge({ apply: true }, {}, { create: mode !== "silent" });
-          }
-        });
-      } else await pending.get(actor);
+      // In dnd5e 6.1 the native turn handler starts recovery without awaiting it.
+      await queue(actor, async () => {
+        if (actor.type !== "character" || combatant.isDefeated || !this.started || !game.combats.has(this.id)) return;
+        let mode = game.settings.get("dnd5e", "autoRecharge");
+        if (mode === "no") return;
+        for (let { uses } of spentRecharges(actor)) {
+          await uses.rollRecharge({ apply: true }, {}, { create: mode !== "silent" });
+        }
+      }).catch(error => console.error(`The Hurt Locker | Could not roll recharge for ${actor.name}`, error));
     }
     return wrapped(combatant, context);
   }, "WRAPPER");

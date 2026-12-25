@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 — Turn tracking and exclusive cards
+
+- Added the V13 1.4.0 turn tracker with a one-action counter, measured movement, bonus actions, reactions, hover details and manual corrections.
+- Added a combatant picker and in-memory sync for owners and GMs. Tracking starts enabled and excludes DMG Cleave by default.
+- Added the V13 1.3.0 chat options for GM damage, player damage and eligible recharge rolls. All three start off. Turning a category back off restores its chat history.
+- Kept V14’s native damage controls, source links, theme support and character turn-start recharge. Added the bundled crosshairs icon and updated recharge help.
+- Restart the world and reload clients after updating to enable the module socket.
+
 ## 2.2.3 — Carolingian UI hotfix
 
 - Damage cards in the locker keep their background and text colors when Carolingian UI styles the chat log. This includes whispered and blind cards.

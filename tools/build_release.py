@@ -15,7 +15,10 @@ release.mkdir(parents=True, exist_ok=True)
 repo = "https://github.com/MotoMoto1234/the-hurt-locker"
 assert manifest["manifest"] == f"{repo}/releases/download/v{version}/module.json"
 assert manifest["download"] == f"{repo}/releases/download/v{version}/module.zip"
-files = ["module.json", "README.md", "CHANGELOG.md", "RELEASE-NOTES.md", "scripts/main.mjs", "scripts/feed.mjs", "scripts/recharge.mjs", "styles/hurt-locker.css"]
+assert manifest["changelog"] == f"{repo}/releases/tag/v{version}"
+assert manifest["socket"] is True
+files = ["module.json", "README.md", "CHANGELOG.md", "RELEASE-NOTES.md", "scripts/main.mjs", "scripts/feed.mjs", "scripts/recharge.mjs",
+         "scripts/routing.mjs", "scripts/turns.mjs", "scripts/turn-strip.mjs", "styles/hurt-locker.css", "styles/crosshairs.svg"]
 archive = release / "module.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as zipped:
     for name in files:
@@ -27,6 +30,7 @@ with ZipFile(archive) as zipped:
     for name in files:
         assert zipped.read(f"the-hurt-locker/{name}") == (root / name).read_bytes()
 (release / "module.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+assert json.loads((release / "module.json").read_text(encoding="utf-8")) == manifest
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 source_files = files + [".gitignore", "tools/build_release.py", "RELEASE-SETUP.md"]
 source_archive = release / f"the-hurt-locker-source-v{version}.zip"

@@ -1,15 +1,15 @@
-# The Hurt Locker 2.2.3 for Foundry V14
+# The Hurt Locker 2.3.0 for Foundry V14
 
-Version 2.2.3 was first distributed as a prerelease. Its original tag, ZIP and manifest are the release artifacts. The current guide lives on the repository homepage and the V14 branch. The V13 manifest continues to use the main branch.
+Build from the V14 copy. Keep the V13 manifest on the main branch.
 
 ## Foundry package listing
 
 | Field | Value |
 | --- | --- |
 | Package ID | `the-hurt-locker` |
-| Version | `2.2.3` |
-| Manifest URL | https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v2.2.3/module.json |
-| Release Notes URL | https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.2.3 |
+| Version | `2.3.0` |
+| Manifest URL | https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v2.3.0/module.json |
+| Release Notes URL | https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.0 |
 | Project URL | https://github.com/MotoMoto1234/the-hurt-locker |
 | Minimum and verified Foundry | `14.371` |
 | Maximum Foundry | `14` |
