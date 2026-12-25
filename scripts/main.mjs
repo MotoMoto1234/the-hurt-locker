@@ -1,5 +1,7 @@
 import { cardLimit, DamageFeed, rechargeCardData, isLockerCard } from "./feed.mjs";
 import { refillCombatants, registerTurnRecharge } from "./recharge.mjs";
+import { registerRouting, refreshRouting, routed, availableSource } from "./routing.mjs";
+import { registerTrackerSettings, startTracker, refreshStrip } from "./turns.mjs";
 
 let ID = "the-hurt-locker";
 let locker;
@@ -81,12 +83,13 @@ async function jumpToChat(id, request) {
   if (request !== jumpRequest) return;
   let message = game.messages.get(id);
   if (!eligible(message)) return ui.notifications.info("This chat card is no longer available.");
-  let origin = message.type === "midi-qol.damage" ? game.messages.get(message.flags?.[ID]?.sourceMessage) : null;
+  let origin = availableSource(message);
   let chat = ui.chat.popout?.rendered ? ui.chat.popout : ui.chat;
   if (chat.isPopout && chat.minimized) await chat.maximize();
   chat.activate();
   let log = chat.element.querySelector(".chat-scroll > .chat-log");
-  let targets = origin && origin !== message ? [origin, message] : [message];
+  let targets = origin && origin !== message ? [origin] : [];
+  if (!routed(message)) targets.push(message);
   for (let target of targets) {
     if (!target.visible || !target.isContentVisible) continue;
     let card = await findChatCard(log, chat, target, request);
@@ -143,7 +146,8 @@ function renderRechargeCard(message, { itemName, success, total }) {
   let result = document.createElement("span");
   result.className = "hl-recharge-roll";
   result.textContent = `Roll ${total}`;
-  node.append(name, outcome, result, chatButton(message));
+  node.append(name, outcome, result);
+  if (!routed(message)) node.append(chatButton(message));
   return node;
 }
 
@@ -173,7 +177,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
         let node = document.createElement("li");
         node.className = "hl-card-error";
         node.dataset.messageId = message.id;
-        node.textContent = "This card could not be rendered. Check the original in chat.";
+        node.textContent = "This card could not be rendered. Check chat or disable exclusive routing.";
         return node;
       }
     });
@@ -188,6 +192,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
         <div class="hl-insignia" aria-hidden="true"><i class="fa-solid fa-vault"></i></div>
         <div><div class="hl-eyebrow">${game.user.isGM ? "GAME MASTER" : "PLAYER"} / DAMAGE CONTROL</div><h2>The Hurt Locker</h2></div>
       </header>
+      <section class="hl-turn" aria-label="Combat turn tracker" hidden></section>
       <div class="hl-toolbar">
         <span><span class="hl-status-dot" aria-hidden="true"></span> Latest cards</span>
         <label>Keep <select class="hl-limit" aria-label="Number of cards to keep">
@@ -215,6 +220,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
   _replaceHTML(result, content) { content.replaceChildren(result); }
 
   _onRender() {
+    refreshStrip();
     this.feed.open();
     void save("open", true);
     updateButtons();
@@ -246,7 +252,7 @@ class HurtLocker extends foundry.applications.api.ApplicationV2 {
     let tools = document.createElement("div");
     tools.className = "hl-card-tools";
     if (timestamp) tools.append(timestamp);
-    tools.append(chatButton(message));
+    if (!routed(message) || availableSource(message)) tools.append(chatButton(message));
     node.prepend(tools);
     header?.remove();
     node.querySelector(".midi-qol-damage-card")?.classList.remove("collapsed");
@@ -312,6 +318,7 @@ function combatChanged(combat, deleted = false) {
 }
 
 Hooks.once("init", () => {
+  registerTrackerSettings();
   game.settings.register(ID, "autoCombat", {
     name: "Automatically open and close with combat",
     hint: "Open The Hurt Locker when combat starts and close it when the last running encounter ends or resets. Applies to this client only.",
@@ -348,8 +355,15 @@ Hooks.once("setup", () => {
       ? "Display recharge rolls from chat in your locker. Set automatic rolls for both under Configure Combat → NPCs → Recharge Abilities."
       : "Show recharge rolls you can see in chat for PCs and NPCs you own. Your GM controls automatic rolls.",
     scope: "client", config: true, type: Boolean, default: !game.user.isGM,
-    onChange: () => locker?.feed.reload()
+    onChange: () => {
+      if (game.settings.get(ID, "routeRecharge")) refreshRouting();
+      locker?.feed.reload();
+    }
   });
+  registerRouting(foundry.utils.debounce(() => {
+    refreshRouting();
+    if (locker?.feed.active) locker.feed.open();
+  }, 50));
 });
 
 Hooks.once("ready", () => {
@@ -358,6 +372,7 @@ Hooks.once("ready", () => {
     return;
   }
   game.modules.get(ID).api = Object.freeze({ toggle });
+  startTracker(() => locker?.rendered ? locker.element?.querySelector(".hl-turn") : null);
   Hooks.on("renderCombatSettingsConfig", (_app, element) => {
     let group = element.querySelector("[name=autoRecharge]")?.closest(".form-group");
     let hint = group?.querySelector(".hint");
@@ -383,13 +398,17 @@ Hooks.once("ready", () => {
   Hooks.on("updateChatMessage", message => locker?.feed.changed(message));
   Hooks.on("deleteChatMessage", message => locker?.feed.changed(message, true));
   if (!game.user.isGM) {
+    let ownershipChanged = () => {
+      locker?.feed.reload();
+      if (game.settings.get(ID, "routeRecharge") && game.settings.get(ID, "includeRecharge")) refreshRouting();
+    };
     Hooks.on("updateActor", (_actor, changes) => {
-      if ("ownership" in changes) locker?.feed.reload();
+      if ("ownership" in changes) ownershipChanged();
     });
-    Hooks.on("deleteActor", () => locker?.feed.reload());
-    Hooks.on("deleteToken", () => locker?.feed.reload());
+    Hooks.on("deleteActor", ownershipChanged);
+    Hooks.on("deleteToken", ownershipChanged);
     Hooks.on("updateToken", (_token, changes) => {
-      if (["actorId", "actorLink", "delta"].some(key => key in changes)) locker?.feed.reload();
+      if (["actorId", "actorLink", "delta"].some(key => key in changes)) ownershipChanged();
     });
   }
   addButton(document.getElementById("chat-controls"));

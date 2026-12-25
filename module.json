@@ -1,8 +1,9 @@
 {
   "id": "the-hurt-locker",
   "title": "The Hurt Locker",
-  "description": "A compact GM and player window for Midi-QOL damage cards, combat recharge rolls and navigation to their chat messages.",
-  "version": "1.2.3",
+  "description": "Track combat turns, movement, actions and reactions alongside Midi-QOL damage cards and recharge rolls in a compact GM and player window.",
+  "version": "1.4.0",
+  "socket": true,
   "compatibility": {
     "minimum": "13.351",
     "verified": "13.351",
@@ -46,8 +47,8 @@
     "styles/hurt-locker.css"
   ],
   "url": "https://github.com/MotoMoto1234/the-hurt-locker",
-  "manifest": "https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v13/module.json",
-  "download": "https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v1.2.3/the-hurt-locker-v1.2.3.zip",
+  "manifest": "https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/main/module.json",
+  "download": "https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v1.4.0/the-hurt-locker-v1.4.0.zip",
   "bugs": "https://github.com/MotoMoto1234/the-hurt-locker/issues",
-  "changelog": "https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.2.3"
+  "changelog": "https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.4.0"
 }

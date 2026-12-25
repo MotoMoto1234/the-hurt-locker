@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0
+
+- Added a pinned counter for one-action activities and labeled movement, action, bonus action and reaction lights. Hover for item names and click to correct a light.
+- Added a combatant selector with portraits and status dots for players with companions and for GMs. Each combatant has its own turn history, including off-turn reactions.
+- Added owner and GM synchronization using memory and targeted socket updates. Tracking works while the locker is closed and creates no Active Effects or turn data on documents.
+- Added world settings for turn tracking and item exclusions. Existing damage, recharge and chat routing settings carry forward.
+
+## 1.3.0
+
+- Added separate GM controls for displaying GM damage results, player damage results and eligible recharge rolls exclusively in The Hurt Locker. Each starts off.
+- Kept chat history independent of opening and closing the locker. Switch off a category to restore its messages.
+- Added lightweight chat placeholders and an older-message control for pages with too little visible content to scroll.
+
+## 1.2.4
+
+- Foundry V13 now checks the `main` branch for updates. This release moves existing installations to the new manifest URL when installed.
+
 ## 1.2.3
 
 - Updated the chat jump buttons on damage and recharge cards to use the bundled Font Awesome Free 7 Crosshairs icon.
