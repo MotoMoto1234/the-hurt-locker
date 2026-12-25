@@ -46,7 +46,7 @@
     }
   ],
   "url": "https://github.com/MotoMoto1234/the-hurt-locker",
-  "manifest": "https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.0/module.json",
+  "manifest": "https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v14-2.0/module.json",
   "download": "https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.0/module.zip",
   "bugs": "https://github.com/MotoMoto1234/the-hurt-locker/issues",
   "changelog": "https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.0"

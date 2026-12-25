@@ -24,11 +24,13 @@ The turn tracker shows movement, actions, bonus actions and reactions above the 
 1. In **Foundry Setup → Add-on Modules → Install Module**, search for **The Hurt Locker**. For a direct install, paste this URL into **Manifest URL**.
 
    ```text
-   https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.0/module.json
+   https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v14-2.0/module.json
    ```
 
 2. In your D&D 5e world, enable **The Hurt Locker**, **Midi-QOL** and **libWrapper** under **Manage Modules**.
 3. After updating, restart the world and reload connected clients to enable the module socket. Click the **vault** beside the chat controls or press **Alt+H**. You can change the shortcut in **Configure Controls → The Hurt Locker**.
+
+If Setup stays on 2.2.3, use the direct install URL above once. If you already installed the original 2.3.0, click **Update** once to refresh the update URL. The version stays at 2.3.0. Future updates follow the V14 branch.
 
 > [!NOTE]
 > **GMs, enabling the module also changes recharge behavior.** Spent Recharge abilities refill during encounter setup and at combat start. This works even with the window closed. [See exactly what refills and when.](#how-recharge-works)

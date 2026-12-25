@@ -2,6 +2,8 @@
 
 ## 2.3.0 — Turn tracking and exclusive cards
 
+- Corrected the V14 update URL in the 2.3.0 release files. Setup now checks the V14 branch for updates and downloads the ZIP for the advertised version.
+
 - Added the V13 1.4.0 turn tracker with a one-action counter, measured movement, bonus actions, reactions, hover details and manual corrections.
 - Added a combatant picker and in-memory sync for owners and GMs. Tracking starts enabled and excludes DMG Cleave by default.
 - Added the V13 1.3.0 chat options for GM damage, player damage and eligible recharge rolls. All three start off. Turning a category back off restores its chat history.

@@ -13,7 +13,8 @@ args = parser.parse_args()
 release = args.output / version if args.output else root / "dist" / f"v{version}"
 release.mkdir(parents=True, exist_ok=True)
 repo = "https://github.com/MotoMoto1234/the-hurt-locker"
-assert manifest["manifest"] == f"{repo}/releases/download/v{version}/module.json"
+assert manifest["manifest"] == "https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v14-2.0/module.json"
+assert manifest["compatibility"]["maximum"] == "14"
 assert manifest["download"] == f"{repo}/releases/download/v{version}/module.zip"
 assert manifest["changelog"] == f"{repo}/releases/tag/v{version}"
 assert manifest["socket"] is True
