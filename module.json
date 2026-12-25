@@ -2,7 +2,7 @@
   "id": "the-hurt-locker",
   "title": "The Hurt Locker",
   "description": "Track combat turns, movement, actions and reactions alongside Midi-QOL damage cards and recharge rolls in a compact GM and player window.",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "socket": true,
   "compatibility": {
     "minimum": "14.371",
@@ -27,8 +27,8 @@
         "type": "module",
         "compatibility": {
           "minimum": "14.7.2",
-          "verified": "14.7.3",
-          "maximum": "14.7.99"
+          "verified": "14.20.0",
+          "maximum": "14.20.99"
         }
       },
       {
@@ -47,7 +47,7 @@
   ],
   "url": "https://github.com/MotoMoto1234/the-hurt-locker",
   "manifest": "https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v14-2.0/module.json",
-  "download": "https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.0/module.zip",
+  "download": "https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.1/module.zip",
   "bugs": "https://github.com/MotoMoto1234/the-hurt-locker/issues",
-  "changelog": "https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.0"
+  "changelog": "https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.1"
 }

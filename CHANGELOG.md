@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.1 — Midi Next compatibility
+
+- Enabled The Hurt Locker with Midi Next 14.20 while retaining support for Midi-QOL 14.7.2 and later 14.7 patches.
+- Turn tracking uses Midi Next’s completion points when available and the original Midi-QOL hooks on 14.7. A single activity still counts once.
+
 ## 2.3.0 — Turn tracking and exclusive cards
 
 - Corrected the V14 update URL in the 2.3.0 release files. Setup now checks the V14 branch for updates and downloads the ZIP for the advertised version.

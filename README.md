@@ -1,9 +1,12 @@
 # The Hurt Locker
 
-[![The Hurt Locker 2.3.0](https://img.shields.io/badge/The%20Hurt%20Locker-2.3.0-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.0)
+[![The Hurt Locker 2.3.1](https://img.shields.io/badge/The%20Hurt%20Locker-2.3.1-435D8C?style=for-the-badge)](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.1)
 [![Foundry VTT 14.371](https://img.shields.io/badge/Foundry%20VTT-14.371-287D3C?style=for-the-badge&logo=foundryvirtualtabletop&logoColor=white)](#compatibility-and-behavior)
 [![D&D 5e 6.1.2](https://img.shields.io/badge/D%26D%205e-6.1.2-A12635?style=for-the-badge&logo=dungeonsanddragons&logoColor=white)](#compatibility-and-behavior)
-[![Midi-QOL 14.7.3](https://img.shields.io/badge/Midi--QOL-14.7.3-684785?style=for-the-badge)](#compatibility-and-behavior)
+[![Midi-QOL 14.7](https://img.shields.io/badge/Midi--QOL-14.7-684785?style=for-the-badge)](#compatibility-and-behavior)
+[![Midi Next 14.20](https://img.shields.io/badge/Midi%20Next-14.20-684785?style=for-the-badge)](#compatibility-and-behavior)
+
+**The Hurt Locker 2.3.1 for Foundry V14 supports both Midi-QOL 14.7 and Midi Next 14.20.** The same download works with either one. Keep the Midi build you use and enable only that one.
 
 [![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/motomoto0295)
 
@@ -27,10 +30,10 @@ The turn tracker shows movement, actions, bonus actions and reactions above the 
    https://raw.githubusercontent.com/MotoMoto1234/the-hurt-locker/v14-2.0/module.json
    ```
 
-2. In your D&D 5e world, enable **The Hurt Locker**, **Midi-QOL** and **libWrapper** under **Manage Modules**.
+2. In your D&D 5e world, open **Manage Modules**. Enable **Midi-QOL 14.7** or **Midi Next 14.20** along with its dependencies, then enable **The Hurt Locker**.
 3. After updating, restart the world and reload connected clients to enable the module socket. Click the **vault** beside the chat controls or press **Alt+H**. You can change the shortcut in **Configure Controls → The Hurt Locker**.
 
-If Setup stays on 2.2.3, use the direct install URL above once. If you already installed the original 2.3.0, click **Update** once to refresh the update URL. The version stays at 2.3.0. Future updates follow the V14 branch.
+**Updating from 2.3.0?** Click **Update** in Setup. If the version still reads 2.3.0, click **Update** again. Some early installs need the first check to refresh the manifest URL. If Setup still shows an older release, use the direct install URL above once. Future updates follow the V14 branch.
 
 > [!NOTE]
 > **GMs, enabling the module also changes recharge behavior.** Spent Recharge abilities refill during encounter setup and at combat start. This works even with the window closed. [See exactly what refills and when.](#how-recharge-works)
@@ -61,7 +64,7 @@ The locker shows the cards Midi-QOL creates. The GM can choose how much control 
 | --- | --- |
 | Review damage before applying it | Set **Auto apply damage to target** to **No + damage card**. |
 | Apply damage automatically and keep the option to undo it | Choose **Yes + damage card**. |
-| Let players see results | Set **Show a player's damage card** to **Show player results**. Choose a variant with buttons or NPC results if you want to share those too. |
+| Let players see results | Set **Show a player's damage card** to **Show player results**. On 14.7, choose a variant with buttons or NPC results as needed. On Midi Next, choose which results to share and use **Player damage card has apply buttons** separately. |
 
 **GMs** see expanded target rows, HP changes, healing and temporary HP. Use Midi-QOL’s multiplier, apply and undo controls right in the locker. On a multi-target card, you can change one target without redoing everyone else.
 
@@ -92,7 +95,16 @@ Turn on **Show PC and NPC recharge cards** to see the item name, die total and w
 
 ## Compatibility and behavior
 
-**The Hurt Locker 2.3.0** targets **Foundry VTT 14.371**, **D&D 5e 6.1.2**, **Midi-QOL 14.7.3** and **libWrapper**. The manifest supports D&D 5e 6.1.2–6.1.99 and Midi-QOL 14.7.2–14.7.99. The `main` branch still serves the V13 manifest. For Foundry V13, use [The Hurt Locker 1.4.0](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.4.0).
+The Hurt Locker targets **Foundry VTT 14.371** and **D&D 5e 6.1.2–6.1.99**. Both Midi builds use the module ID `midi-qol` and require **libWrapper**, **socketlib** and **DAE**.
+
+| Choose one Midi build | Minimum Midi version | Tested Midi version | Minimum DAE version |
+| --- | --- | --- | --- |
+| **Midi-QOL 14.7** | 14.7.2 | 14.7.3 | 14.6.11 |
+| **Midi Next 14.20** | 14.20.0 | 14.20.0 | 14.6.12 |
+
+Foundry accepts one continuous version range for each module ID. The manifest allows 14.7.2–14.20.99 to cover both builds. Testing used D&D 5e 6.1.2 and DAE 14.6.12 with each Midi version listed above.
+
+For **Foundry V13**, use [The Hurt Locker 1.4.0](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v1.4.0). The `main` branch still serves the V13 manifest.
 
 - **Chat Log Prune** is optional. The crosshairs can load older and newer messages within your current filter. Clear the filter if it hides the destination. Trimming chat from view leaves locker cards intact. Deleting a message removes its card.
 - **Did that damage apply?** Midi-QOL can change button highlights only on the copy you clicked. If chat and the locker look different, check the actor’s HP before applying damage again.
@@ -107,4 +119,4 @@ The locker groups bursts of updates and renders only new or changed cards. It ke
 
 </details>
 
-[Release notes](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.0) · [V14 source](https://github.com/MotoMoto1234/the-hurt-locker/tree/v14-2.0) · [Report an issue](https://github.com/MotoMoto1234/the-hurt-locker/issues) · [Support Moto on Ko-fi](https://ko-fi.com/motomoto0295)
+[Release notes](https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.1) · [V14 source](https://github.com/MotoMoto1234/the-hurt-locker/tree/v14-2.0) · [Report an issue](https://github.com/MotoMoto1234/the-hurt-locker/issues) · [Support Moto on Ko-fi](https://ko-fi.com/motomoto0295)

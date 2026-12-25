@@ -281,8 +281,14 @@ export function startTracker(findStrip) {
   Hooks.on("dnd5e.postUseActivity", (activity, usage, results) => {
     trackUse(activity, usage?.workflow, results, usage?.midiOptions?.workflowOptions);
   });
-  for (let hook of ["midi-qol.AttackRollComplete", "midi-qol.RollComplete"]) {
-    Hooks.on(hook, workflow => trackUse(workflow?.activity, workflow));
+  let onComplete = workflow => trackUse(workflow?.activity, workflow);
+  if (typeof globalThis.MidiQOL?.interception?.register === "function") {
+    for (let point of ["use.attackRollComplete", "use.rollComplete"]) {
+      MidiQOL.interception.register(point, ID + ".turnTracker", ({ workflow }) => onComplete(workflow));
+    }
+  } else {
+    Hooks.on("midi-qol.AttackRollComplete", onComplete);
+    Hooks.on("midi-qol.RollComplete", onComplete);
   }
   Hooks.on("moveToken", moved);
   Hooks.on("controlToken", (token, controlled) => {

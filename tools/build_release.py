@@ -18,6 +18,8 @@ assert manifest["compatibility"]["maximum"] == "14"
 assert manifest["download"] == f"{repo}/releases/download/v{version}/module.zip"
 assert manifest["changelog"] == f"{repo}/releases/tag/v{version}"
 assert manifest["socket"] is True
+midi = next(dep for dep in manifest["relationships"]["requires"] if dep["id"] == "midi-qol")
+assert midi["compatibility"] == {"minimum": "14.7.2", "verified": "14.20.0", "maximum": "14.20.99"}
 files = ["module.json", "README.md", "CHANGELOG.md", "RELEASE-NOTES.md", "scripts/main.mjs", "scripts/feed.mjs", "scripts/recharge.mjs",
          "scripts/routing.mjs", "scripts/turns.mjs", "scripts/turn-strip.mjs", "styles/hurt-locker.css", "styles/crosshairs.svg"]
 archive = release / "module.zip"

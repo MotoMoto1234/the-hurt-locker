@@ -1,4 +1,4 @@
-# The Hurt Locker 2.3.0 for Foundry V14
+# The Hurt Locker 2.3.1 for Foundry V14
 
 Build from the V14 copy. Keep the V13 manifest on the main branch.
 
@@ -7,16 +7,16 @@ Build from the V14 copy. Keep the V13 manifest on the main branch.
 | Field | Value |
 | --- | --- |
 | Package ID | `the-hurt-locker` |
-| Version | `2.3.0` |
-| Manifest URL | https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.0/module.json |
-| Release Notes URL | https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.0 |
+| Version | `2.3.1` |
+| Manifest URL | https://github.com/MotoMoto1234/the-hurt-locker/releases/download/v2.3.1/module.json |
+| Release Notes URL | https://github.com/MotoMoto1234/the-hurt-locker/releases/tag/v2.3.1 |
 | Project URL | https://github.com/MotoMoto1234/the-hurt-locker |
 | Minimum and verified Foundry | `14.371` |
 | Maximum Foundry | `14` |
 | System | D&D 5e 6.1.2–6.1.99 |
-| Required modules | Midi-QOL 14.7.2–14.7.99 and libWrapper |
+| Required modules | libWrapper and either Midi-QOL 14.7 (14.7.2+) or Midi Next 14.20 |
 
-Use the versioned release asset for the listing. The original 2.3.0 source tag predates the update fix. Both the corrected release asset and the installed ZIP point to the V14 branch for future updates. Check the [public listing](https://foundryvtt.com/packages/the-hurt-locker) and a fresh install before posting the announcement.
+Use the versioned release asset for the listing. Both the release asset and the installed ZIP point to the V14 branch for future updates. Check the [public listing](https://foundryvtt.com/packages/the-hurt-locker) and a fresh install before posting the announcement.
 
 ## Future releases
 
